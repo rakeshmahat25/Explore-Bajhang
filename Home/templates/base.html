@@ -121,6 +121,10 @@
                            href="{% url 'Home:about' %}">About</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}" 
+                           href="{% url 'Home:history' %}">History</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" 
                            href="{% url 'Home:contact' %}">Contact</a>
                     </li>
@@ -200,6 +204,7 @@
                     <h5>Quick Links</h5>
                     <a href="{% url 'Home:home' %}">Home</a>
                     <a href="{% url 'Home:about' %}">About Us</a>
+                    <a href="{% url 'Home:history' %}">History</a>
                     <a href="{% url 'Home:contact' %}">Contact</a>
                     <a href="{% url 'Home:gallery' %}">Gallery</a>
                 </div>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Explore Bajhang Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f8f9fa; font-family: 'Inter', sans-serif; }
+        .dashboard-header { background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%); color: white; padding: 20px 0; margin-bottom: 30px; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-left: 4px solid; margin-bottom: 15px; }
+        .stat-primary { border-color: #1B5E20; }
+        .stat-secondary { border-color: #4FC3F7; }
+        .stat-accent { border-color: #FF8F00; }
+        .stat-success { border-color: #198754; }
+        .stat-danger { border-color: #dc3545; }
+        .stat-purple { border-color: #9c27b0; }
+        .stat-icon { font-size: 32px; opacity: 0.8; }
+        .stat-number { font-size: 32px; font-weight: 700; color: #333; }
+        .stat-label { color: #666; font-size: 14px; }
+        .quick-action-btn { display: flex; flex-direction: column; align-items: center; padding: 20px; background: #f8f9fa; border-radius: 8px; color: #333; text-decoration: none; transition: all 0.2s; }
+        .quick-action-btn:hover { background: #1B5E20; color: white; transform: translateY(-2px); }
+        .quick-action-btn i { font-size: 28px; margin-bottom: 10px; }
+        .recent-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; }
+        .recent-card-header { background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .recent-list { list-style: none; padding: 0; margin: 0; }
+        .recent-list li { padding: 12px 20px; border-bottom: 1px solid #eee; }
+        .recent-list li:last-child { border-bottom: none; }
+        .recent-list a { color: #333; text-decoration: none; display: flex; flex-direction: column; }
+        .recent-list a:hover .item-title { color: #1B5E20; }
+        .item-title { font-weight: 500; }
+        .item-meta { font-size: 12px; color: #888; }
+        .item-date { font-size: 12px; color: #888; }
+        .badge-new { background: #dc3545; color: white; padding: 3px 10px; border-radius: 10px; font-size: 11px; }
+        .admin-link { color: rgba(255,255,255,0.9); text-decoration: none; }
+        .admin-link:hover { color: white; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="/static/images/logo2.png" alt="Logo" height="40">
+                    <h1 class="h4 mb-0">Explore Bajhang Admin</h1>
+                </div>
+                <div>
+                    <a href="/admin/logout/" class="admin-link">Logout</a>
+                    <span class="mx-2">|</span>
+                    <a href="/" class="admin-link" target="_blank">View Site</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card stat-primary d-flex align-items-center gap-3">
+                    <div class="stat-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.destinations }}</div>
+                        <div class="stat-label">Destinations</div>
+                        <small class="text-muted">{{ stats.featured_destinations }} featured</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card stat-secondary d-flex align-items-center gap-3">
+                    <div class="stat-icon"><i class="fas fa-hiking"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.adventures }}</div>
+                        <div class="stat-label">Adventures</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card stat-success d-flex align-items-center gap-3">
+                    <div class="stat-icon"><i class="fas fa-blog"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.blogs }}</div>
+                        <div class="stat-label">Blog Posts</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card stat-accent d-flex align-items-center gap-3">
+                    <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.events }}</div>
+                        <div class="stat-label">Upcoming Events</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card stat-danger d-flex align-items-center gap-3">
+                    <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.unread_messages }}</div>
+                        <div class="stat-label">Unread Messages</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card stat-purple d-flex align-items-center gap-3">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.stories }}</div>
+                        <div class="stat-label">Community Stories</div>
+                        {% if stats.pending_stories > 0 %}
+                        <small class="badge bg-warning text-dark">{{ stats.pending_stories }} pending</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card d-flex align-items-center gap-3" style="border-color: #009688;">
+                    <div class="stat-icon" style="color: #009688;"><i class="fas fa-building"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.businesses }}</div>
+                        <div class="stat-label">Businesses</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card d-flex align-items-center gap-3" style="border-color: #ff5722;">
+                    <div class="stat-icon" style="color: #ff5722;"><i class="fas fa-suitcase"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.packages }}</div>
+                        <div class="stat-label">Travel Packages</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="stat-card d-flex align-items-center gap-3" style="border-color: #ffc107;">
+                    <div class="stat-icon" style="color: #ffc107;"><i class="fas fa-images"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.gallery_images }}</div>
+                        <div class="stat-label">Gallery Images</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card d-flex align-items-center gap-3" style="border-color: #e91e63;">
+                    <div class="stat-icon" style="color: #e91e63;"><i class="fas fa-paper-plane"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.subscribers }}</div>
+                        <div class="stat-label">Subscribers</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card d-flex align-items-center gap-3" style="border-color: #3f51b5;">
+                    <div class="stat-icon" style="color: #3f51b5;"><i class="fas fa-star"></i></div>
+                    <div>
+                        <div class="stat-number">{{ stats.pending_reviews }}</div>
+                        <div class="stat-label">Pending Reviews</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h4 class="mb-3">Quick Actions</h4>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="/admin/Home/destination/add/" class="quick-action-btn">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Add Destination</span>
+                    </a>
+                    <a href="/admin/Home/adventure/add/" class="quick-action-btn">
+                        <i class="fas fa-mountain"></i>
+                        <span>Add Adventure</span>
+                    </a>
+                    <a href="/admin/Home/event/add/" class="quick-action-btn">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span>Add Event</span>
+                    </a>
+                    <a href="/admin/Home/blog/add/" class="quick-action-btn">
+                        <i class="fas fa-edit"></i>
+                        <span>Write Blog</span>
+                    </a>
+                    <a href="/admin/Home/gallery/add/" class="quick-action-btn">
+                        <i class="fas fa-image"></i>
+                        <span>Add Gallery</span>
+                    </a>
+                    <a href="/admin/Home/testimonial/add/" class="quick-action-btn">
+                        <i class="fas fa-quote-left"></i>
+                        <span>Add Testimonial</span>
+                    </a>
+                    <a href="/admin/Home/story/add/" class="quick-action-btn">
+                        <i class="fas fa-book-open"></i>
+                        <span>Add Story</span>
+                    </a>
+                    <a href="/admin/Home/business/add/" class="quick-action-btn">
+                        <i class="fas fa-building"></i>
+                        <span>Add Business</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Items -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="recent-card">
+                    <div class="recent-card-header">
+                        <h5 class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>Recent Destinations</h5>
+                        <a href="/admin/Home/destination/" class="text-white small">View All</a>
+                    </div>
+                    <ul class="recent-list">
+                        {% if recent_destinations %}
+                        {% for dest in recent_destinations %}
+                        <li>
+                            <a href="/admin/Home/destination/{{ dest.id }}/change/">
+                                <span class="item-title">{{ dest.title }}</span>
+                                <span class="item-meta">{{ dest.location }}</span>
+                            </a>
+                            {% if dest.is_featured %}<span class="badge bg-warning text-dark ms-2">Featured</span>{% endif %}
+                        </li>
+                        {% endfor %}
+                        {% else %}
+                        <li class="text-muted text-center py-3">No destinations yet</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="recent-card">
+                    <div class="recent-card-header">
+                        <h5 class="mb-0"><i class="fas fa-envelope me-2"></i>Recent Messages</h5>
+                        <a href="/admin/Home/contactmessage/" class="text-white small">View All</a>
+                    </div>
+                    <ul class="recent-list">
+                        {% if recent_messages %}
+                        {% for msg in recent_messages %}
+                        <li class="{% if not msg.is_read %}bg-light{% endif %}">
+                            <a href="/admin/Home/contactmessage/{{ msg.id }}/change/">
+                                <span class="item-title">{{ msg.name }}</span>
+                                <span class="item-meta">{{ msg.subject|default:'No subject' }}</span>
+                                <span class="item-date">{{ msg.created_at|date:"M d, Y" }}</span>
+                            </a>
+                            {% if not msg.is_read %}<span class="badge-new">New</span>{% endif %}
+                        </li>
+                        {% endfor %}
+                        {% else %}
+                        <li class="text-muted text-center py-3">No messages yet</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="recent-card">
+                    <div class="recent-card-header">
+                        <h5 class="mb-0"><i class="fas fa-bookmark me-2"></i>Recent Bookings</h5>
+                        <a href="/admin/Home/bookinginquiry/" class="text-white small">View All</a>
+                    </div>
+                    <ul class="recent-list">
+                        {% if recent_bookings %}
+                        {% for booking in recent_bookings %}
+                        <li>
+                            <a href="/admin/Home/bookinginquiry/{{ booking.id }}/change/">
+                                <span class="item-title">{{ booking.name }}</span>
+                                <span class="item-meta">{{ booking.package.title|default:'General Inquiry' }}</span>
+                                <span class="item-date">{{ booking.created_at|date:"M d, Y" }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                        {% else %}
+                        <li class="text-muted text-center py-3">No bookings yet</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="row mt-4 mb-4">
+            <div class="col-12">
+                <div class="recent-card">
+                    <div class="recent-card-header">
+                        <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Content Management</h5>
+                    </div>
+                    <div class="p-4">
+                        <div class="row">
+                            <div class="col-md-3 text-center mb-3">
+                                <a href="/admin/Home/destination/" class="text-decoration-none text-dark">
+                                    <i class="fas fa-map fa-2x mb-2" style="color: #1B5E20;"></i>
+                                    <p class="mb-0 fw-bold">Destinations</p>
+                                    <small class="text-muted">{{ stats.destinations }} total</small>
+                                </a>
+                            </div>
+                            <div class="col-md-3 text-center mb-3">
+                                <a href="/admin/Home/blog/" class="text-decoration-none text-dark">
+                                    <i class="fas fa-blog fa-2x mb-2" style="color: #198754;"></i>
+                                    <p class="mb-0 fw-bold">Blog Posts</p>
+                                    <small class="text-muted">{{ stats.blogs }} total</small>
+                                </a>
+                            </div>
+                            <div class="col-md-3 text-center mb-3">
+                                <a href="/admin/Home/event/" class="text-decoration-none text-dark">
+                                    <i class="fas fa-calendar fa-2x mb-2" style="color: #FF8F00;"></i>
+                                    <p class="mb-0 fw-bold">Events</p>
+                                    <small class="text-muted">{{ stats.events }} total</small>
+                                </a>
+                            </div>
+                            <div class="col-md-3 text-center mb-3">
+                                <a href="/admin/Home/gallery/" class="text-decoration-none text-dark">
+                                    <i class="fas fa-images fa-2x mb-2" style="color: #4FC3F7;"></i>
+                                    <p class="mb-0 fw-bold">Gallery</p>
+                                    <small class="text-muted">{{ stats.gallery_images }} images</small>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Management Pages Navigation -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="recent-card">
+                    <div class="recent-card-header">
+                        <h5 class="mb-0"><i class="fas fa-tachometer-alt me-2"></i>Management Pages</h5>
+                    </div>
+                    <div class="p-4">
+                        <div class="row g-3">
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_destinations' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #f0fdf0; transition: all 0.2s;" onmouseover="this.style.background='#1B5E20';this.style.color='white'" onmouseout="this.style.background='#f0fdf0';this.style.color='#333'">
+                                        <i class="fas fa-map-marker-alt fa-2x mb-2" style="color: #1B5E20;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Destinations</p>
+                                        <small>{{ stats.destinations }} items</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_adventures' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #f0f8ff; transition: all 0.2s;" onmouseover="this.style.background='#0288D1';this.style.color='white'" onmouseout="this.style.background='#f0f8ff';this.style.color='#333'">
+                                        <i class="fas fa-hiking fa-2x mb-2" style="color: #0288D1;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Adventures</p>
+                                        <small>{{ stats.adventures }} items</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_culture' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #fff3e0; transition: all 0.2s;" onmouseover="this.style.background='#FF8F00';this.style.color='white'" onmouseout="this.style.background='#fff3e0';this.style.color='#333'">
+                                        <i class="fas fa-landmark fa-2x mb-2" style="color: #FF8F00;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Culture</p>
+                                        <small>{{ stats.cultures }} items</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_events' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #fce4ec; transition: all 0.2s;" onmouseover="this.style.background='#e91e63';this.style.color='white'" onmouseout="this.style.background='#fce4ec';this.style.color='#333'">
+                                        <i class="fas fa-calendar-alt fa-2x mb-2" style="color: #e91e63;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Events</p>
+                                        <small>{{ stats.events }} items</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_blog' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #e8f5e9; transition: all 0.2s;" onmouseover="this.style.background='#2E7D32';this.style.color='white'" onmouseout="this.style.background='#e8f5e9';this.style.color='#333'">
+                                        <i class="fas fa-blog fa-2x mb-2" style="color: #2E7D32;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Blog</p>
+                                        <small>{{ stats.blogs }} posts</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_gallery' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #e0f7fa; transition: all 0.2s;" onmouseover="this.style.background='#00838F';this.style.color='white'" onmouseout="this.style.background='#e0f7fa';this.style.color='#333'">
+                                        <i class="fas fa-images fa-2x mb-2" style="color: #00838F;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Gallery & Media</p>
+                                        <small>{{ stats.gallery_images }} images</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_stories' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #f3e5f5; transition: all 0.2s;" onmouseover="this.style.background='#7B1FA2';this.style.color='white'" onmouseout="this.style.background='#f3e5f5';this.style.color='#333'">
+                                        <i class="fas fa-book-open fa-2x mb-2" style="color: #7B1FA2;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Stories</p>
+                                        <small>{{ stats.stories }} approved</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_businesses' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #e0f2f1; transition: all 0.2s;" onmouseover="this.style.background='#00695C';this.style.color='white'" onmouseout="this.style.background='#e0f2f1';this.style.color='#333'">
+                                        <i class="fas fa-building fa-2x mb-2" style="color: #00695C;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Businesses</p>
+                                        <small>{{ stats.businesses }} listings</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_packages' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #fff8e1; transition: all 0.2s;" onmouseover="this.style.background='#F57F17';this.style.color='white'" onmouseout="this.style.background='#fff8e1';this.style.color='#333'">
+                                        <i class="fas fa-suitcase fa-2x mb-2" style="color: #F57F17;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Packages</p>
+                                        <small>{{ stats.packages }} packages</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_engagement' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #fce4ec; transition: all 0.2s;" onmouseover="this.style.background='#C2185B';this.style.color='white'" onmouseout="this.style.background='#fce4ec';this.style.color='#333'">
+                                        <i class="fas fa-poll fa-2x mb-2" style="color: #C2185B;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Engagement</p>
+                                        <small>Polls & Quizzes</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_marketing' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #e8eaf6; transition: all 0.2s;" onmouseover="this.style.background='#283593';this.style.color='white'" onmouseout="this.style.background='#e8eaf6';this.style.color='#333'">
+                                        <i class="fas fa-share-alt fa-2x mb-2" style="color: #283593;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Marketing</p>
+                                        <small>Social & Themes</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="{% url 'admin:manage_communications' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #fff3e0; transition: all 0.2s;" onmouseover="this.style.background='#E65100';this.style.color='white'" onmouseout="this.style.background='#fff3e0';this.style.color='#333'">
+                                        <i class="fas fa-envelope fa-2x mb-2" style="color: #E65100;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Communications</p>
+                                        <small>{{ stats.unread_messages }} unread</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6 offset-md-3">
+                                <a href="{% url 'admin:manage_settings' %}" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #f5f5f5; transition: all 0.2s;" onmouseover="this.style.background='#424242';this.style.color='white'" onmouseout="this.style.background='#f5f5f5';this.style.color='#333'">
+                                        <i class="fas fa-cog fa-2x mb-2" style="color: #424242;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Settings</p>
+                                        <small>Configuration</small>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <a href="/admin/" class="text-decoration-none text-dark">
+                                    <div class="p-3 text-center rounded border" style="background: #f5f5f5; transition: all 0.2s;" onmouseover="this.style.background='#1B5E20';this.style.color='white'" onmouseout="this.style.background='#f5f5f5';this.style.color='#333'">
+                                        <i class="fas fa-database fa-2x mb-2" style="color: #1B5E20;"></i>
+                                        <p class="mb-0 fw-bold" style="font-size: 13px;">Full Admin</p>
+                                        <small>All Models</small>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

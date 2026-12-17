@@ -5,6 +5,7 @@ from .feeds import BlogFeed
 urlpatterns = [
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
+    path('history/', views.history, name='history'),
     path('gallery/', views.gallery, name='gallery'),
     path('contact/', views.contact, name='contact'),
 

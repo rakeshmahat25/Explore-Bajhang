@@ -4,6 +4,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.sitemaps.views import sitemap
 from Home.sitemaps import StaticViewSitemap, BlogSitemap, DestinationSitemap
+from Home.admin import admin_site
 
 sitemaps = {
     'static': StaticViewSitemap,
@@ -12,7 +13,7 @@ sitemaps = {
 }
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('admin/', admin_site.urls),
     path('', include(('Home.urls', 'Home'), namespace='Home')),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
 ]

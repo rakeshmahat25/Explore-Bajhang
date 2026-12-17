@@ -1,0 +1,15 @@
+# Home/Static/js/scripts.js
+
+- initLazyLoading · function · L16-L33 — function initLazyLoading()
+- initSmoothScroll · function · L36-L55 — function initSmoothScroll()
+- initNavbarScroll · function · L58-L78 — function initNavbarScroll()
+- initSearchEnhancements · function · L81-L92 — function initSearchEnhancements()
+- highlightSearchTerms · function · L94-L99 — function highlightSearchTerms(query)
+- escapeRegex · function · L101-L103 — function escapeRegex(str)
+- initImageGallery · function · L106-L125 — function initImageGallery()
+- openLightbox · function · L127-L161 — function openLightbox(src, alt)
+- close · function · L142-L148 — function close()
+- initChatbot · function · L164-L171 — function initChatbot()
+- initFormValidation · function · L174-L197 — function initFormValidation()
+- initCountdownTimers · function · L200-L241 — function initCountdownTimers()
+- update · function · L204-L236 — update = ()

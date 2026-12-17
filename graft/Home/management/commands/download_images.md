@@ -1,0 +1,15 @@
+# Home/management/commands/download_images.py
+
+- Command · class · L26-L447 — class Command(BaseCommand)
+- __init__ · method · L29-L36 — def __init__(self, *args, **kwargs)
+- add_arguments · method · L38-L75 — def add_arguments(self, parser)
+- handle · method · L77-L144 — def handle(self, *args, **options)
+- _get_image_queries · method · L146-L237 — def _get_image_queries(self)
+- _search_pixabay · method · L239-L262 — def _search_pixabay(self, query, limit=3)
+- _download_image · method · L264-L306 — def _download_image(self, url, filepath)
+- _get_extension · method · L308-L318 — def _get_extension(self, url, content_type)
+- _generate_filename · method · L320-L324 — def _generate_filename(self, item_name, index)
+- _create_media_dirs · method · L326-L334 — def _create_media_dirs(self, image_queries)
+- _print_summary · method · L336-L355 — def _print_summary(self, results, preview)
+- _update_model_records · method · L357-L370 — def _update_model_records(self, model, items, field_name, updated, name_key='title')
+- _update_database · method · L372-L447 — def _update_database(self, results)

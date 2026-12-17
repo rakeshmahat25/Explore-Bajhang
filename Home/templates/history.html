@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}History of Bajhang | Explore Bajhang{% endblock %}
+{% block meta_description %}Discover the history of Bajhang district, Nepal - from the Khas-Malla era and the Kingdom of Bajhang to the kings of Byasikot Durbar, the 1934 earthquake and the modern district.{% endblock %}
+{% block meta_keywords %}history of Bajhang, Kingdom of Bajhang, Baise Rajya, Byasikot Durbar, Mellek Durbar, bajhang history{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="background-image: url('{{ hero_img }}');">
+    <div class="hero-content">
+        <h1>History of Bajhang</h1>
+        <p class="lead">From ancient kingdoms and sacred monuments to the modern district - the story of Bajhang</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="#timeline" class="btn btn-primary">Explore the Timeline</a>
+            <a href="#historic-sites" class="btn btn-outline-light">Historic Sites</a>
+        </div>
+    </div>
+</section>
+
+<!-- Intro -->
+<section class="section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h2 class="mb-4">An Ancient Land, A Long Memory</h2>
+                <p class="lead text-muted">Bajhang is more than a destination - it is a land with a millennia-long story.</p>
+                <p>From its role as a stop on the trans-Himalayan trade route between India and Tibet, to its status as one of the semi-independent states of the 22 Baise Rajya confederation, Bajhang has been shaped by conquest, trade, pilgrimage and resilience.</p>
+                <p>Its monuments - temples, palaces, and stone inscriptions - still whisper the names of kings and the rhythms of life long past. The Kingdom of Bajhang, established in 1503 BS, was the last of the petty states of the far west to maintain a royal family into the twentieth century.</p>
+            </div>
+            <div class="col-lg-6">
+                <img src="{{ photos.0.url }}" alt="{{ photos.0.title }}" class="img-fluid rounded-lg shadow-lg">
+                <p class="text-center text-muted small mt-2">{{ photos.0.credit }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Timeline -->
+<section class="section section-light" id="timeline">
+    <div class="container">
+        <div class="section-title">
+            <h2>A Timeline of Bajhang's Past</h2>
+            <p>Key moments in the history of this ancient land</p>
+        </div>
+        <div class="history-timeline">
+            {% for item in timeline %}
+            <div class="history-timeline-item">
+                <div class="history-timeline-year">
+                    <span>{{ item.year }}</span>
+                </div>
+                <div class="history-timeline-card">
+                    <h4>{{ item.title }}</h4>
+                    <p class="text-muted mb-0">{{ item.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Historic Sites -->
+<section class="section" id="historic-sites">
+    <div class="container">
+        <div class="section-title">
+            <h2>Historic Sites</h2>
+            <p>Monuments and places that carry Bajhang's story</p>
+        </div>
+        <div class="row g-4">
+            {% for site in historic_sites %}
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <i class="fas fa-landmark fa-2x text-primary mb-3"></i>
+                        <h5 class="card-title">{{ site.name }}</h5>
+                        <p class="small text-muted mb-3"><i class="fas fa-map-marker-alt me-1"></i>{{ site.location }}</p>
+                        <p class="card-text small">{{ site.description }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Photo Gallery -->
+<section class="section section-light">
+    <div class="container">
+        <div class="section-title">
+            <h2>Bajhang, Through the Lens</h2>
+            <p>Real photographs of the land and its people</p>
+        </div>
+        <div class="row g-4">
+            {% for photo in photos %}
+            <div class="col-lg-6">
+                <div class="card h-100 border-0 shadow-sm history-photo-card">
+                    <img src="{{ photo.url }}" class="card-img-top" alt="{{ photo.title }}" loading="lazy">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ photo.title }}</h5>
+                        <p class="card-text">{{ photo.caption }}</p>
+                        <p class="text-muted small mb-0"><i class="fas fa-camera me-1"></i>{{ photo.credit }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section section-dark" style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);">
+    <div class="container text-center text-white">
+        <h2 class="mb-4">Rediscover Bajhang's Heritage</h2>
+        <p class="lead mb-4">Walk in the footsteps of centuries - visit the hidden gems of Bajhang</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="{% url 'Home:destination_list' %}" class="btn btn-light btn-lg">Explore Destinations</a>
+            <a href="{% url 'Home:about' %}" class="btn btn-outline-light btn-lg">About Explore Bajhang</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

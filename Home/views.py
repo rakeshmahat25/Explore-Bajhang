@@ -352,3 +352,84 @@ def poll_list(request):
 def quiz_list(request):
     quizzes = Quiz.objects.filter(is_active=True)
     return render(request, 'quiz_list.html', {'quizzes': quizzes})
+
+
+def history(request):
+    timeline = [
+        {
+            'year': 'Ancient Era',
+            'title': 'Settled Valleys',
+            'description': 'Bajhang\'s fertile valleys have been settled since ancient times. The region was an important stop on the trans-Himalayan trade route between India and Tibet, where salt, wool, and herbs were exchanged.',
+        },
+        {
+            'year': 'Circa 1050 CE',
+            'title': 'Byasikot Durbar',
+            'description': 'Byasikot Durbar, believed to have been constructed around 1050 CE by King Shakti Singh in Kotdanda, Chhabispathibhera Rural Municipality, stands as one of Bajhang\'s oldest monuments and bears stone inscriptions recording the district\'s history.',
+        },
+        {
+            'year': '1503 BS',
+            'title': 'Kingdom of Bajhang',
+            'description': 'Bajhang was established as a Kingdom (1503 BS) among the 22 semi-independent states of the Baise Rajya confederation. Its 61 thakuri kings ruled over the region, including Malai Bam and the famous King Shakti Singh who ordered the building of Byasikot Durbar.',
+        },
+        {
+            'year': '1744-1810',
+            'title': 'Unification of Nepal',
+            'description': 'During the Gorkhali unification, Bajhang accepted Gorkha suzerainty as a dependent (vassal) state - one of the seven principalities incorporated as vassals, alongside Bajura, Darna, Jajarkot, Salyan, Mustang and Udayapur.',
+        },
+        {
+            'year': '1848 BS',
+            'title': 'Integration into Nepal',
+            'description': 'The Kingdom of Bajhang was annexed to the Kingdom of Nepal in 1848 BS (1790-91 CE). Despite this, the royals of Bajhang retained special status for over a century, ruling their kingdom in a manner similar to a vassal state.',
+        },
+        {
+            'year': '1877-1940',
+            'title': 'Jaya Prithvi Bahadur Singh',
+            'description': 'Jaya Prithvi Bahadur Singh, ruling from 23 August 1877 to 15 October 1940, was a humanist king who played a vital role in the enhancement of education in Nepal and is known as one of the pioneers of Nepali-language grammar.',
+        },
+        {
+            'year': '1934',
+            'title': 'Great Earthquake',
+            'description': 'The destructive 1934 earthquake destroyed Byasikot Durbar. The then king Debijung Singh reconstructed the building with 10 rooms, and the palace was later renovated by Shanti Singh, sister of late king Birendra Shah, in 1999.',
+        },
+        {
+            'year': '1999',
+            'title': 'Maoist Period',
+            'description': 'Maoist rebels torched the Durbar the following year and whisked away statues of historical value. Mellek Durbar, built around 1890 by Jaya Prithvi Bahadur Singh, has since turned into ruins due to lack of maintenance.',
+        },
+        {
+            'year': 'Today',
+            'title': 'Rediscovery',
+            'description': 'Bajhang is now known for Saipal Himal (7,031m), the sacred Surma Sarovar Lake, the 12 lakes of Ramaroshan and Khaptad National Park - remote treasures drawing hikers, pilgrims and photographers who rediscover this ancient land.',
+        },
+    ]
+    historic_sites = [
+        {
+            'name': 'Byasikot Durbar',
+            'location': 'Kotdanda, Chhabispathibhera Rural Municipality',
+            'description': 'Believed to have been constructed around 1050 CE by King Shakti Singh. The palace once had 25 rooms; after the 1934 earthquake it was rebuilt with 10 rooms by Debijung Singh, then renovated by Shanti Singh in 1999. The Maoist torching and loss of statues mark its darker chapter.',
+        },
+        {
+            'name': 'Mellek Durbar',
+            'location': 'Bajhang, Seti Valley',
+            'description': 'Built around 1890 by Jaya Prithvi Bahadur Singh. Now a ruin, Mellek Durbar bears testimony to the humanist king whose legacy still inspires education and literacy in Nepal.',
+        },
+        {
+            'name': 'Chainpur Bazar',
+            'location': 'Chainpur, Bajhang',
+            'description': 'The district headquarters, a historic market town on the Seti River. Chainpur has been the hub of Bajhang\'s commerce, pilgrimage and community life for centuries.',
+        },
+    ]
+    from django.conf import settings
+    media_url = settings.MEDIA_URL.rstrip('/')
+    context = {
+        'timeline': timeline,
+        'historic_sites': historic_sites,
+        'hero_img': f'{media_url}/destinations/hero/chainpur_bazaar.jpg',
+        'photos': [
+            {'url': f'{media_url}/destinations/gallery/city_of_chainpur.jpg', 'title': 'Chainpur City', 'caption': 'The historic district headquarters of Bajhang on the Seti River.', 'credit': 'Abhishek Thapa Kshetri (CC BY-SA 4.0)'},
+            {'url': f'{media_url}/destinations/gallery/jhulange_pul.jpg', 'title': 'Jhulange Pul', 'caption': 'A traditional suspension bridge over the Seti of Bajhang, an ancient crossing point on the trans-Himalayan trade route.', 'credit': 'Abhishek Thapa Kshetri (CC BY-SA 4.0)'},
+            {'url': f'{media_url}/destinations/gallery/pilgrims_heading_to_surma.jpg', 'title': 'Pilgrims to Surma Sarobar', 'caption': 'Devotees heading toward Surma Sarovar on a special occasion - a pilgrimage that binds the region together across centuries.', 'credit': 'Nsociety (CC BY-SA 4.0)'},
+            {'url': f'{media_url}/destinations/gallery/jaljala_mountain_ba_jhang_02.jpg', 'title': 'Jaljala Mountain', 'caption': 'The way of Surma Sarobar threading through Jaljala Mountain - a journey through time and terrain.', 'credit': 'Cultural beauty of Bajhang (CC BY-SA 4.0)'},
+        ],
+    }
+    return render(request, 'history.html', context)

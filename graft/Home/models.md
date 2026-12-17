@@ -1,0 +1,121 @@
+# Home/models.py
+
+- BaseModel · class · L8-L15 — class BaseModel(models.Model)
+- Meta · class · L14-L15 — class Meta
+- Category · class · L18-L34 — class Category(BaseModel)
+- Meta · class · L24-L26 — class Meta
+- save · method · L28-L31 — def save(self, *args, **kwargs)
+- __str__ · method · L33-L34 — def __str__(self)
+- Tag · class · L37-L47 — class Tag(BaseModel)
+- save · method · L41-L44 — def save(self, *args, **kwargs)
+- __str__ · method · L46-L47 — def __str__(self)
+- Destination · class · L50-L84 — class Destination(BaseModel)
+- Meta · class · L73-L74 — class Meta
+- save · method · L76-L81 — def save(self, *args, **kwargs)
+- __str__ · method · L83-L84 — def __str__(self)
+- DestinationImage · class · L87-L98 — class DestinationImage(models.Model)
+- Meta · class · L94-L95 — class Meta
+- __str__ · method · L97-L98 — def __str__(self)
+- DestinationFaq · class · L101-L112 — class DestinationFaq(models.Model)
+- Meta · class · L107-L109 — class Meta
+- __str__ · method · L111-L112 — def __str__(self)
+- Adventure · class · L115-L159 — class Adventure(BaseModel)
+- Meta · class · L150-L151 — class Meta
+- save · method · L153-L156 — def save(self, *args, **kwargs)
+- __str__ · method · L158-L159 — def __str__(self)
+- AdventureImage · class · L162-L169 — class AdventureImage(models.Model)
+- Meta · class · L168-L169 — class Meta
+- Culture · class · L172-L203 — class Culture(BaseModel)
+- Meta · class · L194-L195 — class Meta
+- save · method · L197-L200 — def save(self, *args, **kwargs)
+- __str__ · method · L202-L203 — def __str__(self)
+- Event · class · L206-L228 — class Event(BaseModel)
+- Meta · class · L219-L220 — class Meta
+- save · method · L222-L225 — def save(self, *args, **kwargs)
+- __str__ · method · L227-L228 — def __str__(self)
+- BlogCategory · class · L231-L246 — class BlogCategory(BaseModel)
+- Meta · class · L236-L238 — class Meta
+- save · method · L240-L243 — def save(self, *args, **kwargs)
+- __str__ · method · L245-L246 — def __str__(self)
+- Blog · class · L249-L278 — class Blog(BaseModel)
+- Meta · class · L267-L268 — class Meta
+- save · method · L270-L275 — def save(self, *args, **kwargs)
+- __str__ · method · L277-L278 — def __str__(self)
+- Gallery · class · L281-L297 — class Gallery(BaseModel)
+- Meta · class · L287-L289 — class Meta
+- save · method · L291-L294 — def save(self, *args, **kwargs)
+- __str__ · method · L296-L297 — def __str__(self)
+- GalleryImage · class · L300-L311 — class GalleryImage(models.Model)
+- Meta · class · L310-L311 — class Meta
+- VideoHighlight · class · L314-L326 — class VideoHighlight(BaseModel)
+- Meta · class · L322-L323 — class Meta
+- __str__ · method · L325-L326 — def __str__(self)
+- Testimonial · class · L329-L341 — class Testimonial(BaseModel)
+- Meta · class · L337-L338 — class Meta
+- __str__ · method · L340-L341 — def __str__(self)
+- ContactMessage · class · L344-L356 — class ContactMessage(models.Model)
+- Meta · class · L352-L353 — class Meta
+- __str__ · method · L355-L356 — def __str__(self)
+- CommunityStory · class · L359-L386 — class CommunityStory(BaseModel)
+- Meta · class · L376-L378 — class Meta
+- save · method · L380-L383 — def save(self, *args, **kwargs)
+- __str__ · method · L385-L386 — def __str__(self)
+- StoryImage · class · L389-L392 — class StoryImage(models.Model)
+- BusinessCategory · class · L395-L411 — class BusinessCategory(BaseModel)
+- Meta · class · L401-L403 — class Meta
+- save · method · L405-L408 — def save(self, *args, **kwargs)
+- __str__ · method · L410-L411 — def __str__(self)
+- Business · class · L414-L456 — class Business(BaseModel)
+- Meta · class · L446-L448 — class Meta
+- save · method · L450-L453 — def save(self, *args, **kwargs)
+- __str__ · method · L455-L456 — def __str__(self)
+- BusinessImage · class · L459-L466 — class BusinessImage(models.Model)
+- Meta · class · L465-L466 — class Meta
+- BusinessReview · class · L469-L481 — class BusinessReview(BaseModel)
+- Meta · class · L477-L478 — class Meta
+- __str__ · method · L480-L481 — def __str__(self)
+- TravelPackage · class · L484-L508 — class TravelPackage(BaseModel)
+- Meta · class · L499-L500 — class Meta
+- save · method · L502-L505 — def save(self, *args, **kwargs)
+- __str__ · method · L507-L508 — def __str__(self)
+- BookingInquiry · class · L511-L528 — class BookingInquiry(models.Model)
+- Meta · class · L523-L525 — class Meta
+- __str__ · method · L527-L528 — def __str__(self)
+- NewsletterSubscriber · class · L531-L541 — class NewsletterSubscriber(models.Model)
+- Meta · class · L537-L538 — class Meta
+- __str__ · method · L540-L541 — def __str__(self)
+- MonthlyTheme · class · L544-L559 — class MonthlyTheme(BaseModel)
+- save · method · L553-L556 — def save(self, *args, **kwargs)
+- __str__ · method · L558-L559 — def __str__(self)
+- WeeklyTheme · class · L562-L573 — class WeeklyTheme(BaseModel)
+- Meta · class · L569-L570 — class Meta
+- __str__ · method · L572-L573 — def __str__(self)
+- SocialMediaPost · class · L576-L616 — class SocialMediaPost(BaseModel)
+- Meta · class · L612-L613 — class Meta
+- __str__ · method · L615-L616 — def __str__(self)
+- Poll · class · L619-L628 — class Poll(BaseModel)
+- Meta · class · L624-L625 — class Meta
+- __str__ · method · L627-L628 — def __str__(self)
+- PollOption · class · L631-L637 — class PollOption(models.Model)
+- __str__ · method · L636-L637 — def __str__(self)
+- Quiz · class · L640-L650 — class Quiz(BaseModel)
+- Meta · class · L645-L647 — class Meta
+- __str__ · method · L649-L650 — def __str__(self)
+- QuizQuestion · class · L653-L664 — class QuizQuestion(models.Model)
+- Meta · class · L663-L664 — class Meta
+- PhotoContest · class · L667-L681 — class PhotoContest(BaseModel)
+- Meta · class · L677-L678 — class Meta
+- __str__ · method · L680-L681 — def __str__(self)
+- AdSpace · class · L684-L704 — class AdSpace(BaseModel)
+- Meta · class · L700-L701 — class Meta
+- __str__ · method · L703-L704 — def __str__(self)
+- SiteSetting · class · L707-L723 — class SiteSetting(models.Model)
+- Meta · class · L712-L713 — class Meta
+- __str__ · method · L715-L716 — def __str__(self)
+- get_setting · method · L719-L723 — def get_setting(cls, key, default='')
+- BlogComment · class · L726-L738 — class BlogComment(models.Model)
+- Meta · class · L734-L735 — class Meta
+- __str__ · method · L737-L738 — def __str__(self)
+- Rating · class · L741-L752 — class Rating(models.Model)
+- Meta · class · L748-L749 — class Meta
+- __str__ · method · L751-L752 — def __str__(self)

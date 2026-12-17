@@ -1034,3 +1034,118 @@ a:hover {
 .empty-state .btn {
   padding: var(--space-3) var(--space-8);
 }
+
+/* --- History Timeline --- */
+.history-timeline {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  padding-left: 4.5rem;
+}
+
+.history-timeline::before {
+  content: '';
+  position: absolute;
+  left: 2.15rem;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  border-radius: 3px;
+}
+
+.history-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.history-timeline-item:last-child {
+  margin-bottom: 0;
+}
+
+.history-timeline-year {
+  position: absolute;
+  left: -4.5rem;
+  top: 0;
+  width: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.history-timeline-year span {
+  width: 3.5rem;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 3px solid var(--color-primary);
+  background: var(--color-white);
+  color: var(--color-primary);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.2;
+  padding: 0.15rem;
+  box-shadow: var(--shadow-md);
+}
+
+.history-timeline-card {
+  flex: 1;
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.history-timeline-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.history-timeline-card h4 {
+  font-size: var(--fs-md);
+  color: var(--color-darker);
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+
+.history-photo-card img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+@media (max-width: 768px) {
+  .history-timeline {
+    padding-left: 0;
+  }
+
+  .history-timeline::before {
+    display: none;
+  }
+
+  .history-timeline-item {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .history-timeline-year {
+    position: static;
+    width: auto;
+    display: flex;
+  }
+
+  .history-timeline-year span {
+    width: auto;
+    height: auto;
+    border-radius: var(--radius-full);
+    padding: 0.3rem 0.9rem;
+    font-size: var(--fs-sm);
+  }
+}

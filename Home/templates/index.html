@@ -69,12 +69,12 @@
 </section>
 {% endif %}
 
-<!-- Featured Destinations -->
+<!-- Hidden Gems -->
 <section class="section">
     <div class="container">
         <div class="section-title">
-            <h2>Featured Destinations</h2>
-            <p>Explore the most beautiful places in Bajhang</p>
+            <h2>Hidden Gems of Bajhang</h2>
+            <p>Beyond the well-trodden paths - discover the sacred lakes, remote valleys and untouched highlands</p>
         </div>
         <div class="row g-4">
             {% for destination in destinations %}
@@ -461,6 +461,7 @@
         <p class="lead mb-4">Start your adventure today and discover the hidden gems of Nepal</p>
         <div class="d-flex gap-3 justify-content-center flex-wrap">
             <a href="{% url 'Home:destination_list' %}" class="btn btn-light btn-lg">Start Exploring</a>
+            <a href="{% url 'Home:history' %}" class="btn btn-outline-light btn-lg">History of Bajhang</a>
             <a href="{% url 'Home:contact' %}" class="btn btn-outline-light btn-lg">Contact Us</a>
         </div>
     </div>
