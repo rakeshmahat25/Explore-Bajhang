@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Terms of Service | Explore Bajhang{% endblock %}
+{% block meta_description %}Terms of Service for Explore Bajhang - the rules for using our website.{% endblock %}
+
+{% block content %}
+<section class="hero-section" style="background-image: url('{% static 'images/chainpur.jpg' %}'); min-height: 40vh;">
+    <div class="hero-content">
+        <h1>Terms of Service</h1>
+        <p class="lead">The rules for using Explore Bajhang</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <p class="text-muted mb-4">Last updated: {{ current_year|default:'2026' }}</p>
+
+                <h2 class="h4 mt-4">1. Acceptance of Terms</h2>
+                <p>By accessing Explore Bajhang, you agree to these Terms of Service. If you do not agree, please do not use this website.</p>
+
+                <h2 class="h4 mt-4">2. Use of Content</h2>
+                <p>Our travel information, guides and images are provided for personal, non-commercial use. Some photographs are used under open licenses (such as CC BY-SA) and remain the property of their original authors; those licenses govern their reuse.</p>
+
+                <h2 class="h4 mt-4">3. Community Submissions</h2>
+                <p>You are responsible for the stories, reviews and photos you submit. You must own the rights to content you submit, and you grant us permission to publish it on this website. We may moderate, edit or remove submissions that are inappropriate, misleading or unlawful.</p>
+
+                <h2 class="h4 mt-4">4. Travel Information</h2>
+                <p>Travel information is provided for guidance only. Conditions in remote areas change quickly. You are responsible for your own safety, permits, guides and travel arrangements. We are not liable for accidents, losses or injuries arising from use of this information.</p>
+
+                <h2 class="h4 mt-4">5. Prohibited Conduct</h2>
+                <p>You must not misuse the website, attempt to gain unauthorized access, upload malicious content, or infringe the rights of others.</p>
+
+                <h2 class="h4 mt-4">6. Changes to These Terms</h2>
+                <p>We may update these terms from time to time. Continued use of the website after changes means you accept the updated terms.</p>
+
+                <h2 class="h4 mt-4">7. Contact</h2>
+                <p>Questions about these terms can be sent through our <a href="{% url 'Home:contact' %}">Contact page</a>.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

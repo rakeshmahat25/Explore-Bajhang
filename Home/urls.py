@@ -6,6 +6,9 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
     path('history/', views.history, name='history'),
+    path('faq/', views.faq, name='faq'),
+    path('privacy/', views.privacy, name='privacy'),
+    path('terms/', views.terms, name='terms'),
     path('gallery/', views.gallery, name='gallery'),
     path('contact/', views.contact, name='contact'),
 
@@ -49,5 +52,8 @@ urlpatterns = [
     path('search/', views.search, name='search'),
     path('photo-contest/', views.photo_contest, name='photo_contest'),
     path('polls/', views.poll_list, name='poll_list'),
+    path('polls/<int:poll_id>/vote/', views.poll_vote, name='poll_vote'),
     path('quizzes/', views.quiz_list, name='quiz_list'),
+    path('quiz/<int:quiz_id>/', views.quiz_take, name='quiz_take'),
+    path('destination/<slug:slug>/rate/', views.rate_destination, name='rate_destination'),
 ]

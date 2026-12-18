@@ -150,42 +150,57 @@
 </section>
 {% endif %}
 
-<!-- Map Placeholder -->
+<!-- Location Map -->
+{% if map_url %}
 <section class="section">
     <div class="container">
         <h2 class="mb-4">Location Map</h2>
-        <div class="ratio ratio-16x9 bg-light rounded-lg">
-            <div class="d-flex align-items-center justify-content-center">
-                <p class="text-muted mb-0"><i class="fas fa-map-marked-alt fa-3x mb-3"></i><br>Interactive map coming soon</p>
-            </div>
+        <div class="ratio ratio-16x9 rounded-lg overflow-hidden shadow-sm">
+            <iframe src="{{ map_url }}" title="Map of {{ destination.title }}" loading="lazy" style="border: 0;" allowfullscreen></iframe>
         </div>
+        <p class="small text-muted mt-2"><i class="fas fa-map-marker-alt me-1"></i>{{ destination.location }} ({{ destination.latitude }}, {{ destination.longitude }}) &middot; Map data &copy; OpenStreetMap contributors</p>
     </div>
 </section>
+{% endif %}
 
-<!-- Reviews Placeholder -->
+<!-- Visitor Reviews -->
 <section class="section section-light">
     <div class="container">
         <div class="section-title">
             <h2>Visitor Reviews</h2>
             <p>Share your experience</p>
         </div>
-        <div class="card max-w-700 mx-auto">
+        <div class="card max-w-700 mx-auto border-0 shadow-sm">
             <div class="card-body p-4">
-                <form>
+                {% if rating_stats.count %}
+                <div class="d-flex align-items-center justify-content-center mb-4">
+                    <span class="display-5 fw-bold text-primary me-3">{{ rating_stats.average }}</span>
+                    <div>
+                        <div class="rating-stars text-warning">
+                            {% for i in "12345"|make_list %}{% if forloop.counter <= rating_stats.average %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star"></i>{% endif %}{% endfor %}
+                        </div>
+                        <small class="text-muted">Based on {{ rating_stats.count }} review{{ rating_stats.count|pluralize }}</small>
+                    </div>
+                </div>
+                {% endif %}
+                <form method="post" action="{% url 'Home:rate_destination' destination.slug %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="rating-user-name">Your Name</label>
+                        <input type="text" class="form-control" id="rating-user-name" name="user_name" placeholder="Your name" maxlength="100">
+                    </div>
                     <div class="mb-3">
                         <label class="form-label">Your Rating</label>
                         <div class="rating-stars">
-                            <i class="far fa-star"></i>
-                            <i class="far fa-star"></i>
-                            <i class="far fa-star"></i>
-                            <i class="far fa-star"></i>
-                            <i class="far fa-star"></i>
+                            {% for i in "12345"|make_list %}
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="rating" id="rating-{{ forloop.counter }}" value="{{ forloop.counter }}" {% if forloop.counter == 5 %}checked{% endif %} required>
+                                <label class="form-check-label" for="rating-{{ forloop.counter }}">{{ forloop.counter }} <i class="fas fa-star text-warning"></i></label>
+                            </div>
+                            {% endfor %}
                         </div>
                     </div>
-                    <div class="mb-3">
-                        <textarea class="form-control" rows="3" placeholder="Share your experience..."></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                    <button type="submit" class="btn btn-primary w-100">Submit Review</button>
                 </form>
             </div>
         </div>

@@ -1,4 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.db.models import Q, Count
 from .models import *
@@ -433,3 +435,203 @@ def history(request):
         ],
     }
     return render(request, 'history.html', context)
+
+def health(request):
+    return JsonResponse({'status': 'ok'})
+
+
+def faq(request):
+    general_faqs = [
+        ('How do I plan a trip to Bajhang?', 'Start by exploring our destinations and adventure pages, then contact us for customized travel packages and local guide services. Most treks begin from Chainpur, the district headquarters, and many remote sites require a local guide and camping equipment.'),
+        ('What is the best time to visit Bajhang?', 'The best time to visit is during spring (March-May) and autumn (September-November) when the weather is pleasant and views are clear. Monsoon (June-August) brings heavy rain and landslide risk; winter brings snow at higher elevations.'),
+        ('Are there local guides available?', 'Yes, we can connect you with experienced local guides who know the terrain, culture, and safety protocols. Check our Business Directory for guide collectives and travel agencies in Chainpur.'),
+        ('Do I need permits for trekking in Bajhang?', 'For most of Bajhang you need a TIMS (Trekkers\' Information Management System) card. Restricted areas near the Tibetan border may require special permits - check with a local travel agency before you travel.'),
+        ('How do I reach Bajhang?', 'The most common routes are: fly Kathmandu to Dhangadhi then drive to Chainpur; or take a bus/jeep from Kathmandu or Pokhara. Road conditions vary by season - plan an extra day for the journey.'),
+        ('Where can I stay?', 'Bajhang has hotels, homestays and camping options. Chainpur has several hotels; villages like Talkot offer homestays. For remote treks (Saipal, Surma Sarovar) you will need to camp.'),
+        ('What food is available?', 'Try local Bajhangi cuisine - Dhindo with ghee, local lentils, seasonal vegetables, and Sukuti (smoked dried meat). Restaurants in Chainpur also serve Nepali, Indian and Chinese dishes.'),
+        ('Is Bajhang safe for solo travelers?', 'Bajhang is generally safe, but it is remote. Hire a local guide for high-altitude treks, acclimatize properly, tell someone your itinerary, and carry a basic first-aid kit and water purification.'),
+    ]
+    destination_faqs = DestinationFaq.objects.select_related('destination').all().order_by('destination__title', 'sort_order')
+    context = {
+        'general_faqs': general_faqs,
+        'destination_faqs': destination_faqs,
+    }
+    return render(request, 'faq.html', context)
+
+
+def privacy(request):
+    return render(request, 'privacy.html')
+
+
+def terms(request):
+    return render(request, 'terms.html')
+
+
+def _normalize_video_url(url):
+    """Return an embeddable YouTube/Vimeo URL, or None for placeholder/invalid URLs."""
+    if not url:
+        return None
+    from urllib.parse import urlparse, parse_qs
+    u = urlparse(url)
+    host = (u.netloc or '').lower()
+    if 'example.com' in host:
+        return None
+    if 'youtube.com' in host:
+        vid = (parse_qs(u.query).get('v') or [''])[0]
+        if not vid or vid.lower().startswith('example'):
+            return None
+        return f'https://www.youtube.com/embed/{vid}'
+    if 'youtu.be' in host:
+        vid = u.path.lstrip('/')
+        if not vid or vid.lower().startswith('example'):
+            return None
+        return f'https://www.youtube.com/embed/{vid}'
+    if 'vimeo.com' in host:
+        vid = u.path.rstrip('/').split('/')[-1]
+        if not vid.isdigit():
+            return None
+        return f'https://player.vimeo.com/video/{vid}'
+    return None
+
+
+def _with_embed_urls(videos):
+    result = []
+    for v in videos:
+        v.embed_url = _normalize_video_url(v.video_url)
+        if v.embed_url:
+            result.append(v)
+    return result
+
+
+def _rating_stats(content_type, content_id):
+    from django.db.models import Avg, Count
+    data = Rating.objects.filter(content_type=content_type, content_id=content_id).aggregate(
+        average=Avg('rating'), count=Count('id'),
+    )
+    avg = data['average']
+    return {'average': round(avg, 1) if avg is not None else None, 'count': data['count']}
+
+
+def destination_detail(request, slug):
+    destination = get_object_or_404(Destination, slug=slug, is_active=True)
+    destination.visit_count += 1
+    destination.save(update_fields=['visit_count'])
+    related = Destination.objects.filter(is_active=True).exclude(id=destination.id)[:3]
+
+    map_url = None
+    if destination.latitude and destination.longitude:
+        lat = float(destination.latitude)
+        lng = float(destination.longitude)
+        bbox = f'{lng - 0.15:.6f},{lat - 0.08:.6f},{lng + 0.15:.6f},{lat + 0.08:.6f}'
+        map_url = f'https://www.openstreetmap.org/export/embed.html?bbox={bbox}&layer=mapnik&marker={lat:.6f},{lng:.6f}'
+
+    context = {
+        'destination': destination,
+        'related_destinations': related,
+        'map_url': map_url,
+        'rating_stats': _rating_stats('destination', destination.id),
+    }
+    return render(request, 'destination_detail.html', context)
+
+
+def home(request):
+    destinations = Destination.objects.filter(is_active=True, is_featured=True)[:6]
+    adventures = Adventure.objects.filter(is_active=True, is_featured=True)[:3]
+    cultures = Culture.objects.filter(is_active=True, is_featured=True)[:4]
+    events = Event.objects.filter(is_active=True, is_upcoming=True)[:3]
+    blogs = Blog.objects.filter(is_active=True)[:3]
+    testimonials = Testimonial.objects.filter(is_active=True, is_featured=True)[:5]
+    galleries = Gallery.objects.filter(is_active=True)[:3]
+    videos = _with_embed_urls(VideoHighlight.objects.filter(is_active=True)[:6])
+    weekly_featured = Destination.objects.filter(is_active=True, is_weekly_featured=True).first()
+    stories = CommunityStory.objects.filter(is_active=True, status='approved')[:3]
+    packages = TravelPackage.objects.filter(is_active=True, is_featured=True)[:3]
+    monthly_theme = MonthlyTheme.objects.filter(is_active=True).first()
+
+    context = {
+        'destinations': destinations,
+        'adventures': adventures,
+        'cultures': cultures,
+        'events': events,
+        'blogs': blogs,
+        'testimonials': testimonials,
+        'galleries': galleries,
+        'videos': videos,
+        'weekly_featured': weekly_featured,
+        'stories': stories,
+        'packages': packages,
+        'monthly_theme': monthly_theme,
+        'contact_form': ContactForm(),
+        'newsletter_form': NewsletterForm(),
+    }
+    return render(request, 'index.html', context)
+
+
+def gallery(request):
+    galleries = Gallery.objects.filter(is_active=True)
+    images = GalleryImage.objects.filter(gallery__is_active=True)[:30]
+    videos = _with_embed_urls(VideoHighlight.objects.filter(is_active=True)[:6])
+    context = {
+        'galleries': galleries,
+        'images': images,
+        'videos': videos,
+    }
+    return render(request, 'gallery.html', context)
+
+
+@require_POST
+def poll_vote(request, poll_id):
+    poll = get_object_or_404(Poll, id=poll_id, is_active=True)
+    option_id = request.POST.get('option_id') or request.POST.get('option') or request.POST.get('poll_option')
+    try:
+        option = poll.options.get(id=int(option_id))
+    except (TypeError, ValueError, PollOption.DoesNotExist):
+        return JsonResponse({'success': False, 'error': 'Please choose an option first.'}, status=400)
+    option.vote_count += 1
+    option.save(update_fields=['vote_count'])
+    total = sum(o.vote_count for o in poll.options.all())
+    results = [
+        {
+            'id': o.id,
+            'text': o.text,
+            'votes': o.vote_count,
+            'percent': round(100 * o.vote_count / total) if total else 0,
+        }
+        for o in poll.options.all()
+    ]
+    return JsonResponse({'success': True, 'results': results, 'total_votes': total})
+
+
+def quiz_take(request, quiz_id):
+    quiz = get_object_or_404(Quiz, id=quiz_id, is_active=True)
+    questions = list(quiz.questions.all())
+    if request.method == 'POST':
+        score = 0
+        answers = []
+        for q in questions:
+            chosen = request.POST.get(f'q{q.id}', '')
+            correct = (chosen == q.correct_answer)
+            score += 1 if correct else 0
+            answers.append({'question': q.question, 'chosen': chosen, 'correct_answer': q.correct_answer, 'is_correct': correct})
+        total = len(questions)
+        percent = round(100 * score / total) if total else 0
+        context = {'quiz': quiz, 'answers': answers, 'score': score, 'total': total, 'percent': percent, 'submitted': True}
+        return render(request, 'quiz_take.html', context)
+    context = {'quiz': quiz, 'questions': questions, 'submitted': False}
+    return render(request, 'quiz_take.html', context)
+
+
+@require_POST
+def rate_destination(request, slug):
+    destination = get_object_or_404(Destination, slug=slug, is_active=True)
+    user_name = (request.POST.get('user_name') or 'Anonymous').strip()[:100]
+    try:
+        value = int(request.POST.get('rating', 0))
+    except (TypeError, ValueError):
+        value = 0
+    if not (1 <= value <= 5):
+        messages.error(request, 'Please choose a rating between 1 and 5 stars.')
+    else:
+        Rating.objects.create(content_type='destination', content_id=destination.id, user_name=user_name or 'Anonymous', rating=value)
+        messages.success(request, 'Thank you for rating this destination!')
+    return redirect('Home:destination_detail', slug=destination.slug)

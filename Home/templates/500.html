@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Something Went Wrong | Explore Bajhang{% endblock %}
+{% block meta_description %}An unexpected error occurred on our server.{% endblock %}
+
+{% block content %}
+<section class="hero-section" style="background-image: url('{% static 'images/bajhang.jpg' %}'); min-height: 55vh;">
+    <div class="hero-content">
+        <h1>Something Went Wrong</h1>
+        <p class="lead">Our server ran into an unexpected problem. Please try again in a moment.</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="{% url 'Home:home' %}" class="btn btn-primary btn-lg">Go Home</a>
+            <a href="{% url 'Home:contact' %}" class="btn btn-outline-light btn-lg">Contact Us</a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container text-center">
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fas fa-tools"></i></div>
+            <h3>We're Working On It</h3>
+            <p>If the problem persists, let us know through our contact page and we'll look into it.</p>
+            <a href="{% url 'Home:home' %}" class="btn btn-primary">Back to Home</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

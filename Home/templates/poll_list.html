@@ -17,7 +17,7 @@
         <div class="row justify-content-center">
             <div class="col-lg-8">
                 {% for poll in polls %}
-                <div class="card mb-4">
+                <div class="card mb-4 poll-card" data-poll-id="{{ poll.id }}">
                     <div class="card-body p-4">
                         <h4 class="mb-4">{{ poll.question }}</h4>
                         <form class="poll-form" data-poll-id="{{ poll.id }}">
@@ -27,12 +27,12 @@
                                 <label class="form-check-label" for="option{{ option.id }}">{{ option.text }}</label>
                             </div>
                             {% endfor %}
-                            <button type="button" class="btn btn-primary mt-3 poll-submit">Vote</button>
+                            <button type="submit" class="btn btn-primary mt-3 poll-submit">Vote</button>
                         </form>
                         <div class="poll-results mt-3" style="display: none;">
                             <h5>Results:</h5>
                             {% for option in poll.options.all %}
-                            <div class="mb-2">
+                            <div class="mb-2 poll-result-row" data-option-id="{{ option.id }}">
                                 <div class="d-flex justify-content-between">
                                     <span>{{ option.text }}</span>
                                     <span class="poll-percent">0%</span>
@@ -42,6 +42,7 @@
                                 </div>
                             </div>
                             {% endfor %}
+                            <p class="small text-muted mt-2 poll-total"></p>
                         </div>
                     </div>
                 </div>
@@ -54,4 +55,58 @@
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function getCsrfToken() {
+        const match = document.cookie.match(/csrftoken=([^;]+)/);
+        return match ? match[1] : '';
+    }
+
+    document.querySelectorAll('.poll-card').forEach(function (card) {
+        const form = card.querySelector('.poll-form');
+        const results = card.querySelector('.poll-results');
+        const totalEl = card.querySelector('.poll-total');
+        if (!form) return;
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const chosen = form.querySelector('input[name="poll_option"]:checked');
+            if (!chosen) {
+                alert('Please choose an option first.');
+                return;
+            }
+            const pollId = card.dataset.pollId;
+            fetch(`/polls/${pollId}/vote/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+                body: 'option_id=' + encodeURIComponent(chosen.value),
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.success) {
+                        alert(data.error || 'Could not submit your vote.');
+                        return;
+                    }
+                    data.results.forEach(function (result) {
+                        const row = card.querySelector(`.poll-result-row[data-option-id="${result.id}"]`);
+                        if (row) {
+                            row.querySelector('.poll-percent').textContent = result.percent + '%';
+                            row.querySelector('.poll-bar').style.width = result.percent + '%';
+                            row.querySelector('.poll-bar').setAttribute('aria-valuenow', result.percent);
+                        }
+                    });
+                    if (totalEl) totalEl.textContent = data.total_votes + ' total votes';
+                    form.style.display = 'none';
+                    results.style.display = '';
+                })
+                .catch(() => alert('Network error. Please try again.'));
+        });
+    });
+});
+</script>
 {% endblock %}

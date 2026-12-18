@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Frequently Asked Questions | Explore Bajhang{% endblock %}
+{% block meta_description %}Answers to common questions about visiting Bajhang - planning, seasons, guides, permits, food, and safety.{% endblock %}
+
+{% block content %}
+<section class="hero-section" style="background-image: url('{% static 'images/pankot.jpg' %}'); min-height: 45vh;">
+    <div class="hero-content">
+        <h1>Frequently Asked Questions</h1>
+        <p class="lead">Everything you need to know before visiting Bajhang</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>General Travel Questions</h2>
+            <p>Plan your trip with confidence</p>
+        </div>
+        <div class="accordion" id="generalFaqAccordion">
+            {% for question, answer in general_faqs %}
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="general-faq-heading{{ forloop.counter }}">
+                    <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#general-faq-{{ forloop.counter }}">
+                        {{ question }}
+                    </button>
+                </h2>
+                <div id="general-faq-{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                     data-bs-parent="#generalFaqAccordion">
+                    <div class="accordion-body">{{ answer }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if destination_faqs %}
+<section class="section section-light">
+    <div class="container">
+        <div class="section-title">
+            <h2>Questions About Destinations</h2>
+            <p>Specific questions from our destination guides</p>
+        </div>
+        <div class="accordion" id="destinationFaqAccordion">
+            {% for faq in destination_faqs %}
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="dest-faq-heading{{ forloop.counter }}">
+                    <button class="accordion-button collapsed" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#dest-faq-{{ forloop.counter }}">
+                        <span class="badge bg-primary me-2">{{ faq.destination.title }}</span> {{ faq.question }}
+                    </button>
+                </h2>
+                <div id="dest-faq-{{ forloop.counter }}" class="accordion-collapse collapse"
+                     data-bs-parent="#destinationFaqAccordion">
+                    <div class="accordion-body">{{ faq.answer }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section section-dark" style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);">
+    <div class="container text-center text-white">
+        <h2 class="mb-4">Still have questions?</h2>
+        <p class="lead mb-4">Our team is happy to help you plan your Bajhang adventure.</p>
+        <a href="{% url 'Home:contact' %}" class="btn btn-light btn-lg">Contact Us</a>
+    </div>
+</section>
+{% endblock %}

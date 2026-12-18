@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Privacy Policy | Explore Bajhang{% endblock %}
+{% block meta_description %}Privacy Policy for Explore Bajhang - how we collect, use and protect your information.{% endblock %}
+
+{% block content %}
+<section class="hero-section" style="background-image: url('{% static 'images/chainpur.jpg' %}'); min-height: 40vh;">
+    <div class="hero-content">
+        <h1>Privacy Policy</h1>
+        <p class="lead">How we handle your information</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <p class="text-muted mb-4">Last updated: {{ current_year|default:'2026' }}</p>
+
+                <h2 class="h4 mt-4">1. Information We Collect</h2>
+                <p>We collect information you provide directly, such as your name, email address, messages, stories, reviews and photos you submit through our forms. We also collect basic usage information such as pages visited and approximate device/browser information.</p>
+
+                <h2 class="h4 mt-4">2. How We Use It</h2>
+                <p>We use your information to respond to enquiries, publish community content you choose to share, improve our website and send newsletters you have subscribed to. We do not sell your personal information.</p>
+
+                <h2 class="h4 mt-4">3. Community Content</h2>
+                <p>Stories, reviews and photos you submit may be published publicly with the name you provide. Submissions are reviewed before publication. Please do not include sensitive personal information in public submissions.</p>
+
+                <h2 class="h4 mt-4">4. Cookies</h2>
+                <p>We use essential cookies for site functionality (such as forms and login sessions) and basic analytics cookies to understand how visitors use the site. You can disable cookies in your browser settings.</p>
+
+                <h2 class="h4 mt-4">5. Data Security</h2>
+                <p>We take reasonable measures to protect your information. No method of transmission over the internet is completely secure, so we cannot guarantee absolute security.</p>
+
+                <h2 class="h4 mt-4">6. Your Rights</h2>
+                <p>You may request access to, correction of, or deletion of your personal data, and you may unsubscribe from our newsletter at any time. Contact us using the details on our Contact page.</p>
+
+                <h2 class="h4 mt-4">7. Contact</h2>
+                <p>For privacy-related questions, please contact us at <a href="{% url 'Home:contact' %}">our Contact page</a>.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
