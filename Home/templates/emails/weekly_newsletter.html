@@ -1,0 +1,141 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hidden Gem Friday - Explore Bajhang</title>
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; }
+        .header { background: linear-gradient(135deg, #1B5E20 0%, #0D3B13 100%); color: white; padding: 40px 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 28px; font-weight: 700; }
+        .header p { margin: 10px 0 0; opacity: 0.9; }
+        .content { padding: 30px 20px; }
+        .section { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+        .section:last-child { border-bottom: none; }
+        .section-title { font-size: 18px; font-weight: 700; color: #1B5E20; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .gem-card { background: #f8f9fa; border-radius: 12px; padding: 20px; margin: 15px 0; }
+        .gem-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+        .gem-card h3 { margin: 0 0 8px; font-size: 16px; color: #1B5E20; }
+        .gem-card p { margin: 0 0 12px; font-size: 14px; color: #666; }
+        .btn { display: inline-block; background: #1B5E20; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+        .btn:hover { background: #0D3B13; }
+        .blog-item { display: flex; gap: 12px; margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px; }
+        .blog-item img { width: 80px; height: 60px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+        .blog-item h4 { margin: 0 0 4px; font-size: 14px; color: #1B5E20; }
+        .blog-item p { margin: 0; font-size: 12px; color: #666; }
+        .festival-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .festival-item:last-child { border-bottom: none; }
+        .festival-date { background: #1B5E20; color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .footer { background: #1a1a1a; color: #888; padding: 30px 20px; text-align: center; font-size: 12px; }
+        .footer a { color: #4FC3F7; text-decoration: none; }
+        .social-links { margin: 15px 0; }
+        .social-links a { display: inline-block; margin: 0 8px; color: #888; }
+        .unsubscribe { margin-top: 20px; padding-top: 15px; border-top: 1px solid #333; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🗻 Hidden Gem Friday</h1>
+            <p>Your weekly dose of Far West Nepal's best-kept secrets</p>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <p style="font-size: 16px;">Namaste {{ subscriber_name }},</p>
+            
+            <p>Welcome to this week's edition of <strong>Hidden Gem Friday</strong> - your curated guide to the undiscovered wonders of Sudurpashchim Province. From mystical alpine lakes to ancient temples, we're bringing you the best of Far West Nepal.</p>
+
+            <!-- Featured Hidden Gem -->
+            {% if featured_gem %}
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-gem"></i> This Week's Featured Gem</h2>
+                <div class="gem-card">
+                    {% if featured_gem.hero_image %}
+                    <img src="{{ site_url }}{{ featured_gem.hero_image.url }}" alt="{{ featured_gem.name }}">
+                    {% endif %}
+                    <h3>{{ featured_gem.name }}</h3>
+                    <p>{{ featured_gem.short_description }}</p>
+                    <p><strong>District:</strong> {{ featured_gem.district }} | <strong>Difficulty:</strong> {{ featured_gem.get_difficulty_display }} | <strong>Best Time:</strong> {{ featured_gem.best_time }}</p>
+                    <a href="{{ site_url }}/gem/{{ featured_gem.slug }}/" class="btn">Explore This Gem →</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Latest Blog Posts -->
+            {% if recent_blogs %}
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-blog"></i> Fresh from the Trail</h2>
+                {% for blog in recent_blogs %}
+                <div class="blog-item">
+                    {% if blog.featured_image %}
+                    <img src="{{ site_url }}{{ blog.featured_image.url }}" alt="{{ blog.title }}">
+                    {% endif %}
+                    <div>
+                        <h4>{{ blog.title }}</h4>
+                        <p>{{ blog.short_description|truncatewords:20 }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+                <a href="{{ site_url }}/blog/" class="btn" style="margin-top: 10px;">Read All Stories →</a>
+            </div>
+            {% endif %}
+
+            <!-- Upcoming Festivals -->
+            {% if upcoming_festivals %}
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-calendar-alt"></i> Upcoming Festivals</h2>
+                {% for festival in upcoming_festivals %}
+                <div class="festival-item">
+                    <div>
+                        <strong>{{ festival.name }}</strong>
+                        <br><small>{{ festival.location }} • {{ festival.get_festival_type_display }}</small>
+                    </div>
+                    <span class="festival-date">{{ festival.start_day }} {{ festival.start_month|date:"M" }}</span>
+                </div>
+                {% endfor %}
+                <a href="{{ site_url }}/festivals/" class="btn" style="margin-top: 10px; display: inline-block;">View Festival Calendar →</a>
+            </div>
+            {% endif %}
+
+            <!-- Featured Itinerary -->
+            {% if featured_itinerary %}
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-route"></i> Ready to Explore?</h2>
+                <div class="gem-card" style="text-align: center;">
+                    <h3>{{ featured_itinerary.title }}</h3>
+                    <p>{{ featured_itinerary.overview|truncatewords:30 }}</p>
+                    <p><strong>{{ featured_itinerary.duration_days }} Days</strong> • {{ featured_itinerary.get_difficulty_display }} • {{ featured_itinerary.get_region_display }}</p>
+                    {% if featured_itinerary.price_estimate %}
+                    <p style="color: #1B5E20; font-weight: 700; font-size: 18px;">{{ featured_itinerary.price_estimate }}</p>
+                    {% endif %}
+                    <a href="{{ site_url }}/itinerary/{{ featured_itinerary.slug }}/" class="btn" style="margin-top: 10px;">View Full Itinerary →</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>Explore Bajhang</strong> | Discover the Hidden Beauty of Bajhang, Nepal</p>
+            
+            <div class="social-links">
+                <a href="https://www.facebook.com/letsexplorebajhang/"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/letsexplorebajhang/"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.youtube.com/@explorebajhang"><i class="fab fa-youtube"></i></a>
+                <a href="https://www.tiktok.com/@letsexplorebajhang"><i class="fab fa-tiktok"></i></a>
+            </div>
+
+            <p>Chainpur, Bajhang, Sudurpashchim Province, Nepal</p>
+            
+            <div class="unsubscribe">
+                <p>You're receiving this because you subscribed to Hidden Gem Friday.</p>
+                <p><a href="{{ unsubscribe_url }}?email={{ subscriber_email }}">Unsubscribe</a> | <a href="{{ site_url }}/newsletter/preferences/">Update Preferences</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

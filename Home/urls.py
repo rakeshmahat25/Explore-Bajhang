@@ -1,6 +1,8 @@
-from django.urls import path
+from django.urls import path, include
 from . import views
 from .feeds import BlogFeed
+from .search_views import autocomplete, advanced_search, related_content
+from .monitoring import health_check, readiness_check, liveness_check, metrics
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -56,4 +58,34 @@ urlpatterns = [
     path('quizzes/', views.quiz_list, name='quiz_list'),
     path('quiz/<int:quiz_id>/', views.quiz_take, name='quiz_take'),
     path('destination/<slug:slug>/rate/', views.rate_destination, name='rate_destination'),
+
+    # ─── PHASE 1: NEW CONTENT CLUSTERS ───
+    # Caste Communities
+    path('communities/', views.caste_community_list, name='caste_community_list'),
+    path('community/<slug:slug>/', views.caste_community_detail, name='caste_community_detail'),
+
+    # Festivals
+    path('festivals/', views.festival_list, name='festival_list'),
+    path('festival/<slug:slug>/', views.festival_detail, name='festival_detail'),
+
+    # Hidden Gems
+    path('gems/', views.hidden_gem_list, name='hidden_gem_list'),
+    path('gem/<slug:slug>/', views.hidden_gem_detail, name='hidden_gem_detail'),
+
+    # Itineraries
+    path('itineraries/', views.itinerary_list, name='itinerary_list'),
+    path('itinerary/<slug:slug>/', views.itinerary_detail, name='itinerary_detail'),
+
+    # ─── PHASE 3: ADVANCED SEARCH & DISCOVERY ───
+    path('search/autocomplete/', autocomplete, name='search_autocomplete'),
+    path('search/advanced/', advanced_search, name='advanced_search'),
+    path('search/related/<str:content_type>/<int:content_id>/', related_content, name='related_content'),
+
+    # ─── PHASE 4: MONITORING & HEALTH ───
+    path('health/', health_check, name='health_check'),
+    path('health/ready/', readiness_check, name='readiness_check'),
+    path('health/live/', liveness_check, name='liveness_check'),
+    path('metrics/', metrics, name='metrics'),
+
+
 ]

@@ -1,0 +1,367 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+
+{% block title %}{{ user_profile.get_display_name }}'s Profile - Explore Bajhang{% endblock %}
+
+{% block account_content %}
+<!-- Profile Header -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div>
+                <h2 class="mb-1">Welcome back, {{ user_profile.first_name|default:user_profile.username }}!</h2>
+                <p class="text-muted mb-0">Here's your travel dashboard</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-edit me-1"></i> Edit Profile
+                </a>
+                <a href="{% url 'accounts:wishlist_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i> Plan a Trip
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-bookmark fa-2x text-primary mb-2"></i>
+                <h3 class="mb-0">{{ stats.bookmarks_count }}</h3>
+                <small class="text-muted">Saved Places</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-footprints fa-2x text-success mb-2"></i>
+                <h3 class="mb-0">{{ stats.visits_count }}</h3>
+                <small class="text-muted">Places Visited</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-heart fa-2x text-danger mb-2"></i>
+                <h3 class="mb-0">{{ stats.wishlist_count }}</h3>
+                <small class="text-muted">Dream Trips</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                <h3 class="mb-0">{{ stats.reviews_count }}</h3>
+                <small class="text-muted">Reviews Written</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <a href="{% url 'accounts:bookmark_list' %}" class="card h-100 text-decoration-none">
+            <div class="card-body text-center">
+                <i class="fas fa-bookmark fa-2x text-primary mb-2"></i>
+                <h5>Saved Places</h5>
+                <p class="text-muted small mb-0">{{ stats.bookmarks_count }} places saved</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'accounts:visit_list' %}" class="card h-100 text-decoration-none">
+            <div class="card-body text-center">
+                <i class="fas fa-footprints fa-2x text-success mb-2"></i>
+                <h5>Travel History</h5>
+                <p class="text-muted small mb-0">{{ stats.visits_count }} places visited</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'accounts:wishlist_create' %}" class="card h-100 text-decoration-none">
+            <div class="card-body text-center">
+                <i class="fas fa-heart fa-2x text-danger mb-2"></i>
+                <h5>Plan a Trip</h5>
+                <p class="text-muted small mb-0">Add to your wishlist</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Activity Tabs -->
+<div class="card mb-4">
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" id="activityTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="bookmarks-tab" data-bs-toggle="tab" data-bs-target="#bookmarks" type="button" role="tab">
+                    <i class="fas fa-bookmark me-1"></i> Saved Places
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="visits-tab" data-bs-toggle="tab" data-bs-target="#visits" type="button" role="tab">
+                    <i class="fas fa-footprints me-1"></i> Recent Visits
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="wishlist-tab" data-bs-toggle="tab" data-bs-target="#wishlist" type="button" role="tab">
+                    <i class="fas fa-heart me-1"></i> Wishlist
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                    <i class="fas fa-star me-1"></i> Reviews
+                </button>
+            </li>
+        </ul>
+    </div>
+    <div class="card-body">
+        <div class="tab-content" id="activityTabsContent">
+            <!-- Bookmarks Tab -->
+            <div class="tab-pane fade show active" id="bookmarks" role="tabpanel">
+                {% if recent_bookmarks %}
+                <div class="row g-3">
+                    {% for bookmark in recent_bookmarks %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card bookmark-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-light text-dark">{{ bookmark.get_content_type_display }}</span>
+                                    <small class="text-muted">{{ bookmark.created_at|timesince }} ago</small>
+                                </div>
+                                <h6 class="mb-1">{{ bookmark.get_object_title|default:"Untitled" }}</h6>
+                                {% if bookmark.note %}
+                                <p class="text-muted small mb-2">{{ bookmark.note|truncatewords:15 }}</p>
+                                {% endif %}
+                                {% if bookmark.tags %}
+                                <div class="mb-2">
+                                    {% for tag in bookmark.tags %}
+                                    <span class="badge bg-light text-dark me-1">{{ tag }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <a href="#" class="btn btn-sm btn-outline-primary">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'accounts:bookmark_list' %}" class="btn btn-outline-primary">View All Saved Places</a>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-bookmark fa-3x text-muted mb-3"></i>
+                    <h5>No saved places yet</h5>
+                    <p class="text-muted">Start exploring and save your favorite places!</p>
+                    <a href="{% url 'Home:destination_list' %}" class="btn btn-primary">Explore Destinations</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Visits Tab -->
+            <div class="tab-pane fade" id="visits" role="tabpanel">
+                {% if recent_visits %}
+                <div class="visit-timeline">
+                    {% for visit in recent_visits %}
+                    <div class="timeline-item">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-success">{{ visit.get_visit_type_display }}</span>
+                                    <small class="text-muted">{{ visit.visited_at|date:"M d, Y" }}</small>
+                                </div>
+                                <h6 class="mb-1">{{ visit.get_object_title|default:"Unknown Place" }}</h6>
+                                {% if visit.rating %}
+                                <div class="rating-stars mb-2">
+                                    {% for i in "12345"|make_list %}
+                                    <i class="fas fa-star {% if forloop.counter <= visit.rating %}text-warning{% else %}text-muted{% endif %}"></i>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if visit.review %}
+                                <p class="text-muted small mb-2">{{ visit.review|truncatewords:20 }}</p>
+                                {% endif %}
+                                <div class="d-flex gap-2">
+                                    <a href="#" class="btn btn-sm btn-outline-primary">View Details</a>
+                                    {% if visit.photos %}
+                                    <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#photosModal{{ visit.id }}">
+                                        <i class="fas fa-images me-1"></i> Photos ({{ visit.photos|length }})
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'accounts:visit_list' %}" class="btn btn-outline-primary">View All Visits</a>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-footprints fa-3x text-muted mb-3"></i>
+                    <h5>No travel history yet</h5>
+                    <p class="text-muted">Log your visits to build your travel journal!</p>
+                    <a href="{% url 'accounts:visit_create' %}" class="btn btn-success">Log a Visit</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Wishlist Tab -->
+            <div class="tab-pane fade" id="wishlist" role="tabpanel">
+                {% if recent_wishlist %}
+                <div class="row g-3">
+                    {% for item in recent_wishlist %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card wishlist-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge {% if item.status == 'booked' %}bg-success{% elif item.status == 'planning' %}bg-warning text-dark{% elif item.status == 'dreaming' %}bg-info{% else %}bg-secondary{% endif %}">
+                                        {{ item.get_status_display }}
+                                    </span>
+                                    {% if item.target_start_date %}
+                                    <small class="text-muted">{{ item.target_start_date|date:"M Y" }}</small>
+                                    {% endif %}
+                                </div>
+                                <h6 class="mb-1">{{ item.title }}</h6>
+                                <p class="text-muted small mb-2">{{ item.description|truncatewords:15 }}</p>
+                                <div class="d-flex gap-2 mb-2">
+                                    <span class="badge bg-light text-dark">{{ item.priority }} Priority</span>
+                                    {% if item.estimated_budget %}
+                                    <span class="badge bg-light text-dark">{{ item.estimated_budget }} {{ item.currency }}</span>
+                                    {% endif %}
+                                </div>
+                                <a href="{% url 'accounts:wishlist_edit' item.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'accounts:wishlist_list' %}" class="btn btn-outline-primary">View All Wishlist</a>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-heart fa-3x text-muted mb-3"></i>
+                    <h5>Your wishlist is empty</h5>
+                    <p class="text-muted">Start planning your dream trips to Far West Nepal!</p>
+                    <a href="{% url 'accounts:wishlist_create' %}" class="btn btn-danger">Add to Wishlist</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Reviews Tab -->
+            <div class="tab-pane fade" id="reviews" role="tabpanel">
+                {% if recent_reviews %}
+                <div class="row g-3">
+                    {% for review in recent_reviews %}
+                    <div class="col-md-6">
+                        <div class="card review-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-warning text-dark">{{ review.get_review_type_display }}</span>
+                                    <small class="text-muted">{{ review.created_at|timesince }} ago</small>
+                                </div>
+                                <h6 class="mb-1">{{ review.title }}</h6>
+                                <div class="rating-stars mb-2">
+                                    {% for i in "12345"|make_list %}
+                                    <i class="fas fa-star {% if forloop.counter <= review.overall_rating %}text-warning{% else %}text-muted{% endif %}"></i>
+                                    {% endfor %}
+                                </div>
+                                <p class="text-muted small mb-2">{{ review.detailed_review|truncatewords:20 }}</p>
+                                <div class="d-flex gap-2">
+                                    <a href="#" class="btn btn-sm btn-outline-primary">View</a>
+                                    <a href="{% url 'accounts:review_edit' review.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'accounts:review_list' %}" class="btn btn-outline-primary">View All Reviews</a>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                    <h5>No reviews yet</h5>
+                    <p class="text-muted">Share your travel experiences with the community!</p>
+                    <a href="{% url 'accounts:review_create' %}" class="btn btn-warning">Write a Review</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Unread Notifications Dropdown -->
+{% if unread_notifications %}
+<div class="card mb-4 border-warning">
+    <div class="card-header bg-warning text-dark">
+        <i class="fas fa-bell me-2"></i> You have {{ unread_notifications|length }} unread notification{{ unread_notifications|pluralize }}
+    </div>
+    <div class="card-body">
+        <div class="list-group list-group-flush">
+            {% for notification in unread_notifications %}
+            <a href="#" class="list-group-item list-group-item-action notification-item unread" data-notification-id="{{ notification.id }}">
+                <div class="d-flex w-100 justify-content-between">
+                    <h6 class="mb-1">{{ notification.title }}</h6>
+                    <small>{{ notification.created_at|timesince }} ago</small>
+                </div>
+                <p class="mb-1">{{ notification.message|truncatewords:20 }}</p>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="card-footer text-center">
+            <a href="{% url 'accounts:notification_list' %}" class="btn btn-sm btn-outline-primary">View All Notifications</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% block extra_js %}
+<script>
+    // Mark notification as read on click
+    document.querySelectorAll('.notification-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const notificationId = this.dataset.notificationId;
+            fetch('/accounts/notifications/' + notificationId + '/read/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json',
+                },
+            }).then(response => response.json())
+              .then(data => {
+                  if (data.success) {
+                      this.classList.remove('unread');
+                      // Update notification count badge
+                      const badge = document.querySelector('.notification-badge');
+                      if (badge) {
+                          const count = parseInt(badge.textContent) - 1;
+                          badge.textContent = count > 0 ? count : '';
+                          badge.style.display = count > 0 ? 'inline' : 'none';
+                      }
+                  }
+              });
+        });
+    });
+    
+    // Tab persistence
+    const triggerTabList = document.querySelectorAll('#activityTabs button');
+    triggerTabList.forEach(triggerEl => {
+        triggerEl.addEventListener('click', function(event) {
+            const tab = new bootstrap.Tab(triggerEl);
+            tab.show();
+        });
+    });
+</script>
+{% endblock %}

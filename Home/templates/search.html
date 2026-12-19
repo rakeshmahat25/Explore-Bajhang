@@ -51,6 +51,24 @@
                 </div>
                 {% else %}<div class="col-12 mb-5"><p class="text-muted text-center py-4">No destinations found matching your search.</p></div>{% endif %}
 
+                <h4 class="mb-4">Hidden Gems ({{ results.gems|length }})</h4>
+                {% if results.gems %}
+                <div class="row g-3 mb-5">
+                    {% for gem in results.gems %}
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <span class="badge bg-light text-dark mb-1">{{ gem.get_gem_type_display }}</span>
+                                <h6 class="card-title">{{ gem.name }}</h6>
+                                <p class="small text-muted">{{ gem.short_description|truncatewords:10 }}</p>
+                                <a href="{% url 'Home:hidden_gem_detail' gem.slug %}" class="btn btn-sm btn-outline-primary">Explore</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}<div class="col-12 mb-5"><p class="text-muted text-center py-4">No hidden gems found matching your search.</p></div>{% endif %}
+
                 <h4 class="mb-4">Blog Posts ({{ results.blogs|length }})</h4>
                 {% if results.blogs %}
                 <div class="row g-3 mb-5">
@@ -85,6 +103,59 @@
                 </div>
                 {% else %}<div class="col-12 mb-5"><p class="text-muted text-center py-4">No events found matching your search.</p></div>{% endif %}
 
+                <h4 class="mb-4">Festivals ({{ results.festivals|length }})</h4>
+                {% if results.festivals %}
+                <div class="row g-3 mb-5">
+                    {% for festival in results.festivals %}
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <span class="badge bg-light text-dark mb-1">{{ festival.get_festival_type_display }}</span>
+                                <h6 class="card-title">{{ festival.name }}</h6>
+                                <p class="small text-muted">{{ festival.short_description|truncatewords:15 }}</p>
+                                <a href="{% url 'Home:festival_detail' festival.slug %}" class="btn btn-sm btn-outline-primary">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}<div class="col-12 mb-5"><p class="text-muted text-center py-4">No festivals found matching your search.</p></div>{% endif %}
+
+                <h4 class="mb-4">Communities ({{ results.communities|length }})</h4>
+                {% if results.communities %}
+                <div class="row g-3 mb-5">
+                    {% for community in results.communities %}
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ community.name }}</h6>
+                                <p class="small text-muted">{{ community.short_description|default:community.description|truncatewords:15 }}</p>
+                                <a href="{% url 'Home:caste_community_detail' community.slug %}" class="btn btn-sm btn-outline-primary">Learn</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}<div class="col-12 mb-5"><p class="text-muted text-center py-4">No communities found matching your search.</p></div>{% endif %}
+
+                <h4 class="mb-4">Itineraries ({{ results.itineraries|length }})</h4>
+                {% if results.itineraries %}
+                <div class="row g-3 mb-5">
+                    {% for itinerary in results.itineraries %}
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <span class="badge bg-primary mb-1">{{ itinerary.duration_days }} Days</span>
+                                <h6 class="card-title">{{ itinerary.title }}</h6>
+                                <p class="small text-muted">{{ itinerary.overview|truncatewords:15 }}</p>
+                                <a href="{% url 'Home:itinerary_detail' itinerary.slug %}" class="btn btn-sm btn-outline-primary">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}<div class="col-12 mb-5"><p class="text-muted text-center py-4">No itineraries found matching your search.</p></div>{% endif %}
+
                 <h4 class="mb-4">Community Stories ({{ results.stories|length }})</h4>
                 {% if results.stories %}
                 <div class="row g-3">
@@ -108,6 +179,8 @@
                         <h5>Didn't find what you're looking for?</h5>
                         <p class="text-muted">Try browsing our categories or contact us for help.</p>
                         <a href="{% url 'Home:destination_list' %}" class="btn btn-outline-primary w-100 mb-2">Browse Destinations</a>
+                        <a href="{% url 'Home:hidden_gem_list' %}" class="btn btn-outline-primary w-100 mb-2">Hidden Gems</a>
+                        <a href="{% url 'Home:itinerary_list' %}" class="btn btn-outline-primary w-100 mb-2">Itineraries</a>
                         <a href="{% url 'Home:contact' %}" class="btn btn-primary w-100">Contact Us</a>
                     </div>
                 </div>
@@ -115,7 +188,7 @@
         </div>
         {% else %}
         <div class="text-center">
-            <p class="lead">Please enter a search term to find destinations, blog posts, events, and more.</p>
+            <p class="lead">Please enter a search term to find destinations, hidden gems, blog posts, events, festivals, communities, itineraries, and more.</p>
         </div>
         {% endif %}
     </div>

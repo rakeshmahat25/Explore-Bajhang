@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.admin import AdminSite
 from django.utils.html import format_html
-from django.db.models import Count, Sum
+from django.db.models import Count, Sum, Q
 from django.urls import path
 from django.template.response import TemplateResponse
 from .models import *
@@ -30,6 +30,12 @@ class MyAdminSite(AdminSite):
             path('manage/marketing/', self.admin_view(self.manage_marketing), name='manage_marketing'),
             path('manage/communications/', self.admin_view(self.manage_communications), name='manage_communications'),
             path('manage/settings/', self.admin_view(self.manage_settings), name='manage_settings'),
+            # ─── PHASE 1: NEW MANAGEMENT PAGES ───
+            path('manage/caste-communities/', self.admin_view(self.manage_caste_communities), name='manage_caste_communities'),
+            path('manage/festivals/', self.admin_view(self.manage_festivals), name='manage_festivals'),
+            path('manage/hidden-gems/', self.admin_view(self.manage_hidden_gems), name='manage_hidden_gems'),
+            path('manage/itineraries/', self.admin_view(self.manage_itineraries), name='manage_itineraries'),
+            path('manage/affiliate-partners/', self.admin_view(self.manage_affiliate_partners), name='manage_affiliate_partners'),
         ]
         return management_urls + urls
 
@@ -964,6 +970,352 @@ class MyAdminSite(AdminSite):
 
         return self._render_manage_page(request, 'Settings & Configuration', 'fas fa-cog', stats, sections, actions, nav_links, 'Manage site settings, ad spaces, testimonials, categories, and tags.')
 
+    # ─── PHASE 1: NEW MANAGEMENT VIEWS ───
+
+    def manage_caste_communities(self, request):
+        communities = CasteCommunity.objects.filter(is_active=True)
+        total = communities.count()
+        featured = communities.filter(is_featured=True).count()
+        total_images = CasteCommunityImage.objects.count()
+
+        stats = [
+            {'count': total, 'label': 'Total Communities', 'icon': 'fas fa-users', 'color': '#1B5E20'},
+            {'count': featured, 'label': 'Featured', 'icon': 'fas fa-star', 'color': '#FF8F00'},
+            {'count': total_images, 'label': 'Gallery Images', 'icon': 'fas fa-images', 'color': '#4FC3F7'},
+        ]
+
+        actions = [
+            {'url': '/admin/Home/castecommunity/add/', 'icon': 'fas fa-plus', 'label': 'Add Community'},
+        ]
+
+        recent = communities.order_by('-created_at')[:10]
+        sections = [{
+            'title': 'Recent Communities',
+            'icon': 'fas fa-user-friends',
+            'manage_url': '/admin/Home/castecommunity/',
+            'add_url': '/admin/Home/castecommunity/add/',
+            'add_label': 'Community',
+            'items': [
+                {
+                    'title': c.name,
+                    'meta': f'{c.region} | {c.visit_count} views',
+                    'date': c.created_at.strftime('%b %d, %Y') if c.created_at else '',
+                    'edit_url': f'/admin/Home/castecommunity/{c.id}/change/',
+                    'badge': 'Featured' if c.is_featured else '',
+                } for c in recent
+            ],
+        }, {
+            'title': 'Recent Images',
+            'icon': 'fas fa-images',
+            'manage_url': '/admin/Home/castecommunityimage/',
+            'add_url': '/admin/Home/castecommunityimage/add/',
+            'add_label': 'Image',
+            'items': [
+                {
+                    'title': img.alt_text or f'Image #{img.id}',
+                    'meta': img.community.name,
+                    'date': '',
+                    'edit_url': f'/admin/Home/castecommunityimage/{img.id}/change/',
+                } for img in CasteCommunityImage.objects.order_by('-id')[:7]
+            ],
+        }]
+
+        nav_links = [
+            {'url': '/admin/manage/culture/', 'icon': 'fas fa-landmark', 'label': 'Culture', 'count': Culture.objects.filter(is_active=True).count()},
+            {'url': '/admin/manage/festivals/', 'icon': 'fas fa-calendar-alt', 'label': 'Festivals', 'count': Festival.objects.filter(is_active=True).count()},
+            {'url': '/admin/manage/hidden-gems/', 'icon': 'fas fa-gem', 'label': 'Hidden Gems', 'count': HiddenGem.objects.filter(is_active=True).count()},
+        ]
+
+        return self._render_manage_page(request, 'Caste Communities Management', 'fas fa-users', stats, sections, actions, nav_links, 'Manage caste/community profiles, histories, traditions, and cultural heritage of Far West Nepal.')
+
+    def manage_festivals(self, request):
+        festivals = Festival.objects.filter(is_active=True)
+        total = festivals.count()
+        featured = festivals.filter(is_featured=True).count()
+        recurring = festivals.filter(is_recurring=True).count()
+        total_images = FestivalImage.objects.count()
+
+        type_counts = {t[0]: festivals.filter(festival_type=t[0]).count() for t in Festival.FESTIVAL_TYPES}
+
+        stats = [
+            {'count': total, 'label': 'Total Festivals', 'icon': 'fas fa-calendar-alt', 'color': '#1B5E20'},
+            {'count': featured, 'label': 'Featured', 'icon': 'fas fa-star', 'color': '#FF8F00'},
+            {'count': recurring, 'label': 'Recurring', 'icon': 'fas fa-sync', 'color': '#4FC3F7'},
+            {'count': total_images, 'label': 'Gallery Images', 'icon': 'fas fa-images', 'color': '#9c27b0'},
+        ]
+
+        actions = [
+            {'url': '/admin/Home/festival/add/', 'icon': 'fas fa-plus', 'label': 'Add Festival'},
+        ]
+
+        # Upcoming festivals (by month/day)
+        from datetime import date
+        today = date.today()
+        upcoming = festivals.filter(
+            models.Q(start_month__gt=today.month) |
+            models.Q(start_month=today.month, start_day__gte=today.day)
+        ).order_by('start_month', 'start_day')[:7]
+
+        sections = [{
+            'title': 'Upcoming Festivals',
+            'icon': 'fas fa-calendar-day',
+            'manage_url': '/admin/Home/festival/',
+            'add_url': '/admin/Home/festival/add/',
+            'add_label': 'Festival',
+            'items': [
+                {
+                    'title': f.name,
+                    'meta': f'{f.get_festival_type_display()} | {f.start_month:02d}-{f.start_day:02d} | {f.location}',
+                    'date': f'{f.start_month:02d}-{f.start_day:02d}',
+                    'edit_url': f'/admin/Home/festival/{f.id}/change/',
+                    'badge': 'Featured' if f.is_featured else '',
+                } for f in upcoming
+            ],
+        }, {
+            'title': 'Festival Types',
+            'icon': 'fas fa-tags',
+            'manage_url': '/admin/Home/festival/',
+            'items': [
+                {
+                    'title': label,
+                    'meta': f'{type_counts.get(key, 0)} festivals',
+                    'date': '',
+                    'edit_url': f'/admin/Home/festival/?festival_type__exact={key}',
+                } for key, label in Festival.FESTIVAL_TYPES if type_counts.get(key, 0) > 0
+            ],
+        }, {
+            'title': 'Recent Images',
+            'icon': 'fas fa-images',
+            'manage_url': '/admin/Home/festivalimage/',
+            'add_url': '/admin/Home/festivalimage/add/',
+            'add_label': 'Image',
+            'items': [
+                {
+                    'title': img.alt_text or f'Image #{img.id}',
+                    'meta': img.festival.name,
+                    'date': '',
+                    'edit_url': f'/admin/Home/festivalimage/{img.id}/change/',
+                } for img in FestivalImage.objects.order_by('-id')[:7]
+            ],
+        }]
+
+        nav_links = [
+            {'url': '/admin/manage/culture/', 'icon': 'fas fa-landmark', 'label': 'Culture', 'count': Culture.objects.filter(is_active=True).count()},
+            {'url': '/admin/manage/caste-communities/', 'icon': 'fas fa-users', 'label': 'Communities', 'count': CasteCommunity.objects.filter(is_active=True).count()},
+            {'url': '/admin/manage/events/', 'icon': 'fas fa-calendar', 'label': 'Events', 'count': Event.objects.filter(is_active=True).count()},
+        ]
+
+        return self._render_manage_page(request, 'Festivals Management', 'fas fa-calendar-alt', stats, sections, actions, nav_links, 'Manage festivals and cultural celebrations across Far West Nepal with dates, rituals, and significance.')
+
+    def manage_hidden_gems(self, request):
+        gems = HiddenGem.objects.filter(is_active=True)
+        total = gems.count()
+        featured = gems.filter(is_featured=True).count()
+        hidden = gems.filter(is_hidden=True).count()
+        total_images = HiddenGemImage.objects.count()
+
+        type_counts = {t[0]: gems.filter(gem_type=t[0]).count() for t in HiddenGem.GEM_TYPES}
+        district_counts = gems.values('district').annotate(count=models.Count('id')).order_by('-count')
+        difficulty_counts = {d[0]: gems.filter(difficulty=d[0]).count() for d in HiddenGem.DIFFICULTY_LEVELS}
+
+        stats = [
+            {'count': total, 'label': 'Total Hidden Gems', 'icon': 'fas fa-gem', 'color': '#1B5E20'},
+            {'count': featured, 'label': 'Featured', 'icon': 'fas fa-star', 'color': '#FF8F00'},
+            {'count': hidden, 'label': 'Truly Hidden', 'icon': 'fas fa-eye-slash', 'color': '#4FC3F7'},
+            {'count': total_images, 'label': 'Gallery Images', 'icon': 'fas fa-images', 'color': '#9c27b0'},
+        ]
+
+        actions = [
+            {'url': '/admin/Home/hiddengem/add/', 'icon': 'fas fa-plus', 'label': 'Add Hidden Gem'},
+        ]
+
+        recent = gems.order_by('-created_at')[:10]
+        sections = [{
+            'title': 'Recent Hidden Gems',
+            'icon': 'fas fa-map-pin',
+            'manage_url': '/admin/Home/hiddengem/',
+            'add_url': '/admin/Home/hiddengem/add/',
+            'add_label': 'Gem',
+            'items': [
+                {
+                    'title': g.name,
+                    'meta': f'{g.get_gem_type_display()} | {g.district} | {g.get_difficulty_display()}',
+                    'date': g.created_at.strftime('%b %d, %Y') if g.created_at else '',
+                    'edit_url': f'/admin/Home/hiddengem/{g.id}/change/',
+                    'badge': 'Featured' if g.is_featured else ('Hidden' if g.is_hidden else ''),
+                } for g in recent
+            ],
+        }, {
+            'title': 'By District',
+            'icon': 'fas fa-map-marked-alt',
+            'manage_url': '/admin/Home/hiddengem/',
+            'items': [
+                {
+                    'title': d['district'],
+                    'meta': f'{d["count"]} gems',
+                    'date': '',
+                    'edit_url': f'/admin/Home/hiddengem/?district__exact={d["district"]}',
+                } for d in district_counts[:10]
+            ],
+        }, {
+            'title': 'By Type',
+            'icon': 'fas fa-tags',
+            'manage_url': '/admin/Home/hiddengem/',
+            'items': [
+                {
+                    'title': label,
+                    'meta': f'{type_counts.get(key, 0)} gems',
+                    'date': '',
+                    'edit_url': f'/admin/Home/hiddengem/?gem_type__exact={key}',
+                } for key, label in HiddenGem.GEM_TYPES if type_counts.get(key, 0) > 0
+            ],
+        }, {
+            'title': 'By Difficulty',
+            'icon': 'fas fa-signal',
+            'manage_url': '/admin/Home/hiddengem/',
+            'items': [
+                {
+                    'title': label,
+                    'meta': f'{difficulty_counts.get(key, 0)} gems',
+                    'date': '',
+                    'edit_url': f'/admin/Home/hiddengem/?difficulty__exact={key}',
+                } for key, label in HiddenGem.DIFFICULTY_LEVELS if difficulty_counts.get(key, 0) > 0
+            ],
+        }]
+
+        nav_links = [
+            {'url': '/admin/manage/destinations/', 'icon': 'fas fa-map-marker-alt', 'label': 'Destinations', 'count': Destination.objects.filter(is_active=True).count()},
+            {'url': '/admin/manage/adventures/', 'icon': 'fas fa-hiking', 'label': 'Adventures', 'count': Adventure.objects.filter(is_active=True).count()},
+            {'url': '/admin/manage/itineraries/', 'icon': 'fas fa-route', 'label': 'Itineraries', 'count': Itinerary.objects.filter(is_active=True).count()},
+        ]
+
+        return self._render_manage_page(request, 'Hidden Gems Management', 'fas fa-gem', stats, sections, actions, nav_links, 'Manage off-the-beaten-path destinations across Sudurpashchim Province - lakes, viewpoints, villages, temples, and more.')
+
+    def manage_itineraries(self, request):
+        itineraries = Itinerary.objects.filter(is_active=True)
+        total = itineraries.count()
+        featured = itineraries.filter(is_featured=True).count()
+        total_images = ItineraryImage.objects.count()
+
+        region_counts = {r[0]: itineraries.filter(region=r[0]).count() for r in Itinerary.REGIONS}
+        difficulty_counts = {d[0]: itineraries.filter(difficulty=d[0]).count() for d in Itinerary.DIFFICULTY_LEVELS}
+
+        stats = [
+            {'count': total, 'label': 'Total Itineraries', 'icon': 'fas fa-route', 'color': '#1B5E20'},
+            {'count': featured, 'label': 'Featured', 'icon': 'fas fa-star', 'color': '#FF8F00'},
+            {'count': total_images, 'label': 'Gallery Images', 'icon': 'fas fa-images', 'color': '#4FC3F7'},
+        ]
+
+        actions = [
+            {'url': '/admin/Home/itinerary/add/', 'icon': 'fas fa-plus', 'label': 'Add Itinerary'},
+        ]
+
+        recent = itineraries.order_by('-created_at')[:10]
+        sections = [{
+            'title': 'Recent Itineraries',
+            'icon': 'fas fa-map-marked-alt',
+            'manage_url': '/admin/Home/itinerary/',
+            'add_url': '/admin/Home/itinerary/add/',
+            'add_label': 'Itinerary',
+            'items': [
+                {
+                    'title': i.title,
+                    'meta': f'{i.duration_days} days | {i.get_region_display()} | {i.get_difficulty_display()}',
+                    'date': i.created_at.strftime('%b %d, %Y') if i.created_at else '',
+                    'edit_url': f'/admin/Home/itinerary/{i.id}/change/',
+                    'badge': 'Featured' if i.is_featured else '',
+                } for i in recent
+            ],
+        }, {
+            'title': 'By Region',
+            'icon': 'fas fa-globe',
+            'manage_url': '/admin/Home/itinerary/',
+            'items': [
+                {
+                    'title': label,
+                    'meta': f'{region_counts.get(key, 0)} itineraries',
+                    'date': '',
+                    'edit_url': f'/admin/Home/itinerary/?region__exact={key}',
+                } for key, label in Itinerary.REGIONS if region_counts.get(key, 0) > 0
+            ],
+        }, {
+            'title': 'By Difficulty',
+            'icon': 'fas fa-signal',
+            'manage_url': '/admin/Home/itinerary/',
+            'items': [
+                {
+                    'title': label,
+                    'meta': f'{difficulty_counts.get(key, 0)} itineraries',
+                    'date': '',
+                    'edit_url': f'/admin/Home/itinerary/?difficulty__exact={key}',
+                } for key, label in Itinerary.DIFFICULTY_LEVELS if difficulty_counts.get(key, 0) > 0
+            ],
+        }]
+
+        nav_links = [
+            {'url': '/admin/manage/destinations/', 'icon': 'fas fa-map-marker-alt', 'label': 'Destinations', 'count': Destination.objects.filter(is_active=True).count()},
+            {'url': '/admin/manage/hidden-gems/', 'icon': 'fas fa-gem', 'label': 'Hidden Gems', 'count': HiddenGem.objects.filter(is_active=True).count()},
+            {'url': '/admin/manage/adventures/', 'icon': 'fas fa-hiking', 'label': 'Adventures', 'count': Adventure.objects.filter(is_active=True).count()},
+        ]
+
+        return self._render_manage_page(request, 'Itineraries Management', 'fas fa-route', stats, sections, actions, nav_links, 'Manage multi-day travel itineraries for Bajhang, Saipal, Api, Khaptad, Ramaroshan, and Far West Nepal.')
+
+    def manage_affiliate_partners(self, request):
+        partners = AffiliatePartner.objects.all()
+        total = partners.count()
+        active = partners.filter(is_active=True).count()
+        featured = partners.filter(is_featured=True).count()
+
+        type_counts = {t[0]: partners.filter(partner_type=t[0]).count() for t in AffiliatePartner.PARTNER_TYPES}
+
+        stats = [
+            {'count': total, 'label': 'Total Partners', 'icon': 'fas fa-handshake', 'color': '#1B5E20'},
+            {'count': active, 'label': 'Active', 'icon': 'fas fa-check-circle', 'color': '#198754'},
+            {'count': featured, 'label': 'Featured', 'icon': 'fas fa-star', 'color': '#FF8F00'},
+        ]
+
+        actions = [
+            {'url': '/admin/Home/affiliatepartner/add/', 'icon': 'fas fa-plus', 'label': 'Add Partner'},
+        ]
+
+        recent = partners.order_by('-created_at')[:10]
+        sections = [{
+            'title': 'Recent Partners',
+            'icon': 'fas fa-link',
+            'manage_url': '/admin/Home/affiliatepartner/',
+            'add_url': '/admin/Home/affiliatepartner/add/',
+            'add_label': 'Partner',
+            'items': [
+                {
+                    'title': p.name,
+                    'meta': f'{p.get_partner_type_display()} | {p.commission_rate}',
+                    'date': p.created_at.strftime('%b %d, %Y') if p.created_at else '',
+                    'edit_url': f'/admin/Home/affiliatepartner/{p.id}/change/',
+                    'badge': 'Featured' if p.is_featured else ('Active' if p.is_active else 'Inactive'),
+                } for p in recent
+            ],
+        }, {
+            'title': 'By Type',
+            'icon': 'fas fa-tags',
+            'manage_url': '/admin/Home/affiliatepartner/',
+            'items': [
+                {
+                    'title': label,
+                    'meta': f'{type_counts.get(key, 0)} partners',
+                    'date': '',
+                    'edit_url': f'/admin/Home/affiliatepartner/?partner_type__exact={key}',
+                } for key, label in AffiliatePartner.PARTNER_TYPES if type_counts.get(key, 0) > 0
+            ],
+        }]
+
+        nav_links = [
+            {'url': '/admin/manage/businesses/', 'icon': 'fas fa-building', 'label': 'Businesses', 'count': Business.objects.filter(is_active=True).count()},
+            {'url': '/admin/manage/marketing/', 'icon': 'fas fa-share-alt', 'label': 'Marketing', 'count': SocialMediaPost.objects.count()},
+            {'url': '/admin/manage/settings/', 'icon': 'fas fa-cog', 'label': 'Settings'},
+        ]
+
+        return self._render_manage_page(request, 'Affiliate Partners Management', 'fas fa-handshake', stats, sections, actions, nav_links, 'Manage affiliate partnerships for monetization - booking platforms, gear shops, insurance, guides, and more.')
+
 
 admin_site = MyAdminSite(name='admin')
 
@@ -1004,6 +1356,31 @@ class QuizQuestionInline(admin.TabularInline):
 class WeeklyThemeInline(admin.TabularInline):
     model = WeeklyTheme
     extra = 1
+
+
+# ─── PHASE 1: NEW MODEL INLINES ───
+class CasteCommunityImageInline(admin.TabularInline):
+    model = CasteCommunityImage
+    extra = 1
+    max_num = 15
+
+
+class FestivalImageInline(admin.TabularInline):
+    model = FestivalImage
+    extra = 1
+    max_num = 15
+
+
+class HiddenGemImageInline(admin.TabularInline):
+    model = HiddenGemImage
+    extra = 1
+    max_num = 20
+
+
+class ItineraryImageInline(admin.TabularInline):
+    model = ItineraryImage
+    extra = 1
+    max_num = 20
 
 
 @admin.register(Destination)
@@ -1260,6 +1637,95 @@ class BlogCommentAdmin(admin.ModelAdmin):
         queryset.update(is_approved=True)
 
 
+# ─── PHASE 1: NEW MODEL ADMIN CLASSES ───
+
+@admin.register(CasteCommunity)
+class CasteCommunityAdmin(admin.ModelAdmin):
+    list_display = ['name', 'region', 'is_featured', 'visit_count', 'is_active']
+    list_filter = ['is_featured', 'is_active']
+    search_fields = ['name', 'region', 'description', 'history']
+    prepopulated_fields = {'slug': ('name',)}
+    inlines = [CasteCommunityImageInline]
+    list_per_page = 20
+    list_editable = ['is_featured']
+    date_hierarchy = 'created_at'
+
+
+@admin.register(CasteCommunityImage)
+class CasteCommunityImageAdmin(admin.ModelAdmin):
+    list_display = ['community', 'alt_text', 'sort_order']
+    list_filter = ['community']
+    search_fields = ['alt_text', 'caption']
+
+
+@admin.register(Festival)
+class FestivalAdmin(admin.ModelAdmin):
+    list_display = ['name', 'festival_type', 'start_month', 'start_day', 'location', 'is_featured', 'is_active']
+    list_filter = ['festival_type', 'is_featured', 'is_active', 'is_recurring']
+    search_fields = ['name', 'description', 'location', 'districts']
+    prepopulated_fields = {'slug': ('name',)}
+    inlines = [FestivalImageInline]
+    list_per_page = 20
+    list_editable = ['is_featured']
+    date_hierarchy = 'created_at'
+
+
+@admin.register(FestivalImage)
+class FestivalImageAdmin(admin.ModelAdmin):
+    list_display = ['festival', 'alt_text', 'sort_order']
+    list_filter = ['festival']
+    search_fields = ['alt_text', 'caption']
+
+
+@admin.register(HiddenGem)
+class HiddenGemAdmin(admin.ModelAdmin):
+    list_display = ['name', 'gem_type', 'district', 'municipality', 'difficulty', 'altitude', 'is_featured', 'is_hidden', 'is_active']
+    list_filter = ['gem_type', 'district', 'difficulty', 'is_featured', 'is_hidden', 'is_active']
+    search_fields = ['name', 'district', 'municipality', 'description', 'how_to_reach']
+    prepopulated_fields = {'slug': ('name',)}
+    inlines = [HiddenGemImageInline]
+    list_per_page = 20
+    list_editable = ['is_featured', 'is_hidden']
+    date_hierarchy = 'created_at'
+
+
+@admin.register(HiddenGemImage)
+class HiddenGemImageAdmin(admin.ModelAdmin):
+    list_display = ['gem', 'alt_text', 'sort_order']
+    list_filter = ['gem']
+    search_fields = ['alt_text', 'caption']
+
+
+@admin.register(Itinerary)
+class ItineraryAdmin(admin.ModelAdmin):
+    list_display = ['title', 'duration_days', 'region', 'difficulty', 'best_season', 'is_featured', 'is_active']
+    list_filter = ['region', 'difficulty', 'is_featured', 'is_active']
+    search_fields = ['title', 'overview', 'day_by_day']
+    prepopulated_fields = {'slug': ('title',)}
+    inlines = [ItineraryImageInline]
+    list_per_page = 20
+    list_editable = ['is_featured']
+    date_hierarchy = 'created_at'
+
+
+@admin.register(ItineraryImage)
+class ItineraryImageAdmin(admin.ModelAdmin):
+    list_display = ['itinerary', 'alt_text', 'day_number', 'sort_order']
+    list_filter = ['itinerary']
+    search_fields = ['alt_text', 'caption']
+
+
+@admin.register(AffiliatePartner)
+class AffiliatePartnerAdmin(admin.ModelAdmin):
+    list_display = ['name', 'partner_type', 'commission_rate', 'is_active', 'is_featured']
+    list_filter = ['partner_type', 'is_active', 'is_featured']
+    search_fields = ['name', 'description', 'affiliate_url']
+    prepopulated_fields = {'slug': ('name',)}
+    list_per_page = 20
+    list_editable = ['is_active', 'is_featured']
+    date_hierarchy = 'created_at'
+
+
 # Register all models with custom admin site
 admin_site.register(Destination, DestinationAdmin)
 admin_site.register(Adventure, AdventureAdmin)
@@ -1291,3 +1757,155 @@ admin_site.register(Category, CategoryAdmin)
 admin_site.register(Tag, TagAdmin)
 admin_site.register(BlogComment, BlogCommentAdmin)
 admin_site.register(Rating)
+
+# ─── PHASE 1: NEW MODELS REGISTRATION ───
+admin_site.register(CasteCommunity, CasteCommunityAdmin)
+admin_site.register(CasteCommunityImage, CasteCommunityImageAdmin)
+admin_site.register(Festival, FestivalAdmin)
+admin_site.register(FestivalImage, FestivalImageAdmin)
+admin_site.register(HiddenGem, HiddenGemAdmin)
+admin_site.register(HiddenGemImage, HiddenGemImageAdmin)
+admin_site.register(Itinerary, ItineraryAdmin)
+admin_site.register(ItineraryImage, ItineraryImageAdmin)
+admin_site.register(AffiliatePartner, AffiliatePartnerAdmin)
+
+# ─── PHASE 5: USER ACCOUNT MODELS REGISTRATION ───
+from .models_user import (
+    User, UserAddress, TravelPreference, UserBookmark, UserVisit,
+    UserWishlist, UserNotification, UserFollow, UserReview, ReviewHelpfulness
+)
+
+# Need to unregister the default User admin first
+from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from django.contrib.admin.exceptions import NotRegistered
+try:
+    admin_site.unregister(User)
+except NotRegistered:
+    pass
+
+@admin.register(User)
+class CustomUserAdmin(DjangoUserAdmin):
+    list_display = ['email', 'username', 'get_full_name', 'is_travel_expert', 'is_active', 'is_staff', 'date_joined']
+    list_filter = ['is_travel_expert', 'is_active', 'is_staff', 'is_superuser', 'email_verified', 'phone_verified']
+    search_fields = ['email', 'username', 'first_name', 'last_name', 'bio']
+    readonly_fields = ['id', 'created_at', 'updated_at', 'last_login', 'date_joined', 'last_activity', 'trust_score']
+    list_per_page = 20
+    date_hierarchy = 'date_joined'
+    
+    fieldsets = (
+        (None, {'fields': ('email', 'username', 'password')}),
+        ('Personal Info', {'fields': ('first_name', 'last_name', 'bio', 'avatar', 'date_of_birth', 'gender', 'nationality', 'languages')}),
+        ('Contact', {'fields': ('phone', 'whatsapp', 'website')}),
+        ('Travel Preferences', {'fields': ('travel_styles', 'preferred_regions', 'max_altitude', 'fitness_level', 'dietary_restrictions', 'medical_conditions')}),
+        ('Budget & Planning', {'fields': ('typical_budget_range', 'preferred_accommodation')}),
+        ('Notification Preferences', {'fields': ('email_notifications', 'push_notifications', 'newsletter_subscribed', 'newsletter_frequency', 'booking_updates', 'price_alerts', 'festival_reminders', 'community_updates')}),
+        ('Privacy', {'fields': ('profile_visibility', 'show_email', 'show_phone', 'show_travel_history', 'show_wishlist')}),
+        ('Verification & Trust', {'fields': ('email_verified', 'phone_verified', 'identity_verified', 'is_travel_expert', 'expert_since', 'trust_score')}),
+        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
+        ('Important Dates', {'fields': ('last_login', 'last_login_ip', 'last_activity', 'created_at', 'updated_at', 'date_joined')}),
+    )
+    
+    add_fieldsets = (
+        (None, {
+            'classes': ('wide',),
+            'fields': ('email', 'username', 'password1', 'password2'),
+        }),
+    )
+
+
+@admin.register(UserAddress)
+class UserAddressAdmin(admin.ModelAdmin):
+    list_display = ['user', 'address_type', 'full_name', 'city', 'state', 'country', 'is_default']
+    list_filter = ['address_type', 'is_default', 'country']
+    search_fields = ['user__email', 'full_name', 'city', 'state']
+    list_per_page = 20
+    list_editable = ['is_default']
+
+
+@admin.register(TravelPreference)
+class TravelPreferenceAdmin(admin.ModelAdmin):
+    list_display = ['user', 'trekking_score', 'cultural_score', 'adventure_score', 'trip_duration_preference']
+    search_fields = ['user__email', 'user__username']
+    list_per_page = 20
+
+
+@admin.register(UserBookmark)
+class UserBookmarkAdmin(admin.ModelAdmin):
+    list_display = ['user', 'content_type', 'object_id', 'tags_display', 'created_at']
+    list_filter = ['content_type', 'tags']
+    search_fields = ['user__email', 'note']
+    list_per_page = 20
+    date_hierarchy = 'created_at'
+    
+    def tags_display(self, obj):
+        return ', '.join(obj.tags) if obj.tags else '-'
+    tags_display.short_description = 'Tags'
+
+
+@admin.register(UserVisit)
+class UserVisitAdmin(admin.ModelAdmin):
+    list_display = ['user', 'content_type', 'object_id', 'visit_type', 'visited_at', 'rating', 'is_public']
+    list_filter = ['content_type', 'visit_type', 'is_public']
+    search_fields = ['user__email', 'review']
+    list_per_page = 20
+    date_hierarchy = 'visited_at'
+
+
+@admin.register(UserWishlist)
+class UserWishlistAdmin(admin.ModelAdmin):
+    list_display = ['user', 'title', 'status', 'priority', 'target_start_date', 'is_public']
+    list_filter = ['status', 'priority', 'is_public']
+    search_fields = ['user__email', 'title', 'description']
+    list_per_page = 20
+    list_editable = ['status', 'priority']
+    date_hierarchy = 'created_at'
+
+
+@admin.register(UserNotification)
+class UserNotificationAdmin(admin.ModelAdmin):
+    list_display = ['user', 'notification_type', 'priority', 'title', 'is_read', 'is_archived', 'created_at']
+    list_filter = ['notification_type', 'priority', 'is_read', 'is_archived']
+    search_fields = ['user__email', 'title', 'message']
+    list_per_page = 20
+    list_editable = ['is_read', 'is_archived']
+    date_hierarchy = 'created_at'
+    readonly_fields = ['created_at']
+
+
+@admin.register(UserFollow)
+class UserFollowAdmin(admin.ModelAdmin):
+    list_display = ['follower', 'followed', 'created_at']
+    search_fields = ['follower__email', 'followed__email']
+    list_per_page = 20
+    date_hierarchy = 'created_at'
+
+
+@admin.register(UserReview)
+class UserReviewAdmin(admin.ModelAdmin):
+    list_display = ['user', 'review_type', 'object_id', 'overall_rating', 'is_published', 'moderation_status', 'created_at']
+    list_filter = ['review_type', 'moderation_status', 'is_published', 'is_featured']
+    search_fields = ['user__email', 'title', 'detailed_review']
+    list_per_page = 20
+    list_editable = ['is_published', 'moderation_status']
+    date_hierarchy = 'created_at'
+    readonly_fields = ['helpful_count', 'not_helpful_count', 'created_at', 'updated_at']
+
+
+@admin.register(ReviewHelpfulness)
+class ReviewHelpfulnessAdmin(admin.ModelAdmin):
+    list_display = ['review', 'user', 'vote', 'created_at']
+    list_filter = ['vote']
+    list_per_page = 20
+
+
+# Register Phase 5 models
+admin_site.register(User, CustomUserAdmin)
+admin_site.register(UserAddress, UserAddressAdmin)
+admin_site.register(TravelPreference, TravelPreferenceAdmin)
+admin_site.register(UserBookmark, UserBookmarkAdmin)
+admin_site.register(UserVisit, UserVisitAdmin)
+admin_site.register(UserWishlist, UserWishlistAdmin)
+admin_site.register(UserNotification, UserNotificationAdmin)
+admin_site.register(UserFollow, UserFollowAdmin)
+admin_site.register(UserReview, UserReviewAdmin)
+admin_site.register(ReviewHelpfulness, ReviewHelpfulnessAdmin)

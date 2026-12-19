@@ -1,0 +1,78 @@
+# Cloudflare Tunnel Configuration for Explore Bajhang
+# Run: cloudflared tunnel --config tunnel.yml run
+
+tunnel: explore-bajhang
+credentials-file: /etc/cloudflared/explore-bajhang.json
+
+# Ingress rules - order matters!
+ingress:
+  # Health checks (no auth)
+  - hostname: health.explorebajhang.com
+    service: http://nginx:80
+    path: /health/*
+
+  # Metrics (internal only)
+  - hostname: metrics.explorebajhang.com
+    service: http://nginx:80
+    path: /metrics/*
+    originRequest:
+      noTLSVerify: true
+
+  # Main application
+  - hostname: explorebajhang.com
+    service: http://nginx:80
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+      keepAliveTimeout: 90s
+    headers:
+      X-Forwarded-Proto: "https"
+      X-Forwarded-For: "true"
+
+  - hostname: www.explorebajhang.com
+    service: http://nginx:80
+    originRequest:
+      noTLSVerify: true
+
+  # API subdomain
+  - hostname: api.explorebajhang.com
+    service: http://nginx:80
+    path: /api/*
+    originRequest:
+      noTLSVerify: true
+
+  # Admin (with Cloudflare Access)
+  - hostname: admin.explorebajhang.com
+    service: http://nginx:80
+    path: /admin/*
+    originRequest:
+      noTLSVerify: true
+
+  # Media files (public, cached)
+  - hostname: media.explorebajhang.com
+    service: http://nginx:80
+    path: /media/*
+    originRequest:
+      noTLSVerify: true
+
+  # Static files (public, cached)
+  - hostname: static.explorebajhang.com
+    service: http://nginx:80
+    path: /static/*
+    originRequest:
+      noTLSVerify: true
+
+  # WebSocket for real-time features
+  - hostname: ws.explorebajhang.com
+    service: http://nginx:80
+    path: /ws/*
+    originRequest:
+      noTLSVerify: true
+
+  # Catch-all
+  - service: http_status:404
+
+# Warp routing (optional)
+warp-routing:
+  enabled: true

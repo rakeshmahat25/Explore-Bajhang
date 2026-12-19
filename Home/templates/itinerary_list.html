@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Travel Itineraries for Far West Nepal | Explore Bajhang{% endblock %}
+{% block meta_description %}Plan your perfect trip with our curated itineraries for Bajhang, Saipal, Api, Khaptad, Ramaroshan, and Far West Nepal. From 3-day highlights to 14-day expeditions.{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section" style="background-image: url('{% static 'images/chainpur.jpg' %}'); min-height: 50vh;">
+    <div class="hero-content">
+        <h1>Travel Itineraries</h1>
+        <p class="lead">Curated multi-day journeys through Far West Nepal's hidden treasures</p>
+    </div>
+</section>
+
+<!-- Filter -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <form method="get" class="row g-3 align-items-center">
+            <div class="col-md-4">
+                <select name="region" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Regions</option>
+                    {% for key, label in regions %}
+                    <option value="{{ key }}" {% if key == selected_region %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="difficulty" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Difficulty</option>
+                    {% for key, label in difficulty_levels %}
+                    <option value="{{ key }}" {% if key == selected_difficulty %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <input type="text" name="q" class="form-control" placeholder="Search itineraries..." value="{{ query }}">
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Itineraries Grid -->
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>All Itineraries</h2>
+            <p>{{ itineraries.count }} curated journeys</p>
+        </div>
+        <div class="row g-4">
+            {% for itinerary in itineraries %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 blog-card">
+                    <div class="position-relative">
+                        {% if itinerary.hero_image %}
+                        <img src="{{ itinerary.hero_image.url }}" class="card-img-top" alt="{{ itinerary.title }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <img src="{% static 'images/chainpur.jpg' %}" class="card-img-top" alt="{{ itinerary.title }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        {% if itinerary.is_featured %}
+                        <span class="business-badge">Featured</span>
+                        {% endif %}
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-primary px-3 py-2">{{ itinerary.duration_days }} Days</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <span class="badge bg-light text-dark mb-2">{{ itinerary.get_region_display }}</span>
+                        <h5 class="card-title">{{ itinerary.title }}</h5>
+                        <p class="card-text">{{ itinerary.overview|truncatewords:18 }}</p>
+                        <div class="d-flex gap-3 small text-muted mb-3">
+                            <span><i class="fas fa-signal me-1"></i>{{ itinerary.get_difficulty_display }}</span>
+                            <span><i class="fas fa-calendar me-1"></i>{{ itinerary.best_season }}</span>
+                        </div>
+                        {% if itinerary.price_estimate %}
+                        <div class="fw-bold text-primary">{{ itinerary.price_estimate }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent border-top">
+                        <a href="{% url 'Home:itinerary_detail' itinerary.slug %}" class="btn btn-primary w-100">View Itinerary</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fas fa-route"></i></div>
+                    <h3>No Itineraries Found</h3>
+                    <p>Try adjusting your filters or search terms.</p>
+                    <a href="{% url 'Home:itinerary_list' %}" class="btn btn-primary">Clear Filters</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

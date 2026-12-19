@@ -1,0 +1,191 @@
+{% load static %}
+<!-- Cookie Consent Banner -->
+<div id="cookie-consent-banner" class="cookie-consent-banner fixed-bottom" style="display: none; z-index: 9999;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8 col-lg-9">
+                <h6 class="mb-1"><i class="fas fa-cookie-bite text-warning me-2"></i>We value your privacy</h6>
+                <p class="small text-muted mb-0">We use cookies to enhance your experience, analyze site traffic, and personalize content. By clicking "Accept All", you consent to our use of cookies. <a href="{% url 'Home:privacy' %}" class="text-decoration-underline">Read our Privacy Policy</a></p>
+            </div>
+            <div class="col-md-4 col-lg-3 text-md-end mt-3 mt-md-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm me-2" id="cookie-reject">Reject All</button>
+                <button type="button" class="btn btn-primary btn-sm me-2" id="cookie-customize">Customize</button>
+                <button type="button" class="btn btn-success btn-sm" id="cookie-accept">Accept All</button>
+            </div>
+        </div>
+        
+        <!-- Customize Modal -->
+        <div class="cookie-customize-modal modal fade" id="cookieCustomizeModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Cookie Preferences</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="consent-necessary" checked disabled>
+                                <label class="form-check-label fw-bold" for="consent-necessary">Necessary Cookies</label>
+                            </div>
+                            <small class="text-muted d-block mb-2">Required for the website to function properly. Cannot be disabled.</small>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="consent-analytics" {% if request.COOKIES.analytics_consent == 'true' %}checked{% endif %}>
+                                <label class="form-check-label fw-bold" for="consent-analytics">Analytics Cookies</label>
+                            </div>
+                            <small class="text-muted d-block mb-2">Help us understand how visitors interact with our site (Google Analytics).</small>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="consent-ads" {% if request.COOKIES.ads_consent == 'true' %}checked{% endif %}>
+                                <label class="form-check-label fw-bold" for="consent-ads">Advertising Cookies</label>
+                            </div>
+                            <small class="text-muted d-block mb-2">Used to display relevant ads and measure ad performance (Google AdSense).</small>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="consent-personalization" {% if request.COOKIES.personalization_consent == 'true' %}checked{% endif %}>
+                                <label class="form-check-label fw-bold" for="consent-personalization">Personalization Cookies</label>
+                            </div>
+                            <small class="text-muted d-block mb-2">Remember your preferences and provide personalized content.</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="cookie-save-preferences">Save Preferences</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.cookie-consent-banner {
+    background: white;
+    border-top: 3px solid var(--color-primary);
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+    padding: 1rem;
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.cookie-consent-banner.hidden {
+    display: none !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const banner = document.getElementById('cookie-consent-banner');
+    const acceptBtn = document.getElementById('cookie-accept');
+    const rejectBtn = document.getElementById('cookie-reject');
+    const customizeBtn = document.getElementById('cookie-customize');
+    const saveBtn = document.getElementById('cookie-save-preferences');
+    
+    // Check if consent already given
+    const consentGiven = localStorage.getItem('cookie_consent');
+    if (!consentGiven) {
+        // Show banner after a short delay
+        setTimeout(() => {
+            banner.style.display = 'block';
+        }, 1000);
+    }
+    
+    // Accept all
+    acceptBtn.addEventListener('click', function() {
+        setConsent({
+            necessary: true,
+            analytics: true,
+            ads: true,
+            personalization: true
+        });
+        hideBanner();
+    });
+    
+    // Reject all (only necessary)
+    rejectBtn.addEventListener('click', function() {
+        setConsent({
+            necessary: true,
+            analytics: false,
+            ads: false,
+            personalization: false
+        });
+        hideBanner();
+    });
+    
+    // Customize
+    customizeBtn.addEventListener('click', function() {
+        const modal = new bootstrap.Modal(document.getElementById('cookieCustomizeModal'));
+        modal.show();
+    });
+    
+    // Save preferences
+    saveBtn.addEventListener('click', function() {
+        const analytics = document.getElementById('consent-analytics').checked;
+        const ads = document.getElementById('consent-ads').checked;
+        const personalization = document.getElementById('consent-personalization').checked;
+        
+        setConsent({
+            necessary: true,
+            analytics: analytics,
+            ads: ads,
+            personalization: personalization
+        });
+        
+        bootstrap.Modal.getInstance(document.getElementById('cookieCustomizeModal')).hide();
+        hideBanner();
+    });
+    
+    function setConsent(consent) {
+        localStorage.setItem('cookie_consent', JSON.stringify(consent));
+        document.cookie = `analytics_consent=${consent.analytics}; max-age=31536000; path=/; SameSite=Lax`;
+        document.cookie = `ads_consent=${consent.ads}; max-age=31536000; path=/; SameSite=Lax`;
+        document.cookie = `personalization_consent=${consent.personalization}; max-age=31536000; path=/; SameSite=Lax`;
+        
+        // Update Google Consent Mode
+        if (typeof gtag !== 'undefined') {
+            gtag('consent', 'update', {
+                'analytics_storage': consent.analytics ? 'granted' : 'denied',
+                'ad_storage': consent.ads ? 'granted' : 'denied',
+                'ad_user_data': consent.ads ? 'granted' : 'denied',
+                'ad_personalization': consent.personalization ? 'granted' : 'denied'
+            });
+        }
+        
+        // Load analytics if consented
+        if (consent.analytics && !window.analyticsLoaded) {
+            loadAnalytics();
+        }
+    }
+    
+    function hideBanner() {
+        banner.style.display = 'none';
+    }
+    
+    function loadAnalytics() {
+        window.analyticsLoaded = true;
+        // GA4 is already loaded via gtag config
+        console.log('Analytics enabled by user consent');
+    }
+    
+    // Load saved preferences into modal
+    const savedConsent = localStorage.getItem('cookie_consent');
+    if (savedConsent) {
+        try {
+            const consent = JSON.parse(savedConsent);
+            document.getElementById('consent-analytics').checked = consent.analytics;
+            document.getElementById('consent-ads').checked = consent.ads;
+            document.getElementById('consent-personalization').checked = consent.personalization;
+        } catch (e) {
+            console.warn('Invalid cookie consent data');
+        }
+    }
+});
+</script>

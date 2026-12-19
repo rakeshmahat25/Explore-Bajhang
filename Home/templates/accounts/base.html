@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ block.super }} - My Account{% endblock %}
+
+{% block extra_css %}
+<style>
+    .account-sidebar {
+        position: sticky;
+        top: 100px;
+    }
+    .account-nav .nav-link {
+        border-radius: 0.5rem;
+        margin-bottom: 0.25rem;
+        transition: all 0.2s;
+    }
+    .account-nav .nav-link.active {
+        background-color: var(--color-primary);
+        color: white;
+    }
+    .account-nav .nav-link:hover:not(.active) {
+        background-color: var(--color-light);
+    }
+    .stat-card {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .avatar-upload {
+        position: relative;
+        display: inline-block;
+    }
+    .avatar-upload input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+    .avatar-preview {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--color-primary);
+    }
+    .bookmark-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .bookmark-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .visit-timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+    .visit-timeline::before {
+        content: '';
+        position: absolute;
+        left: 0.75rem;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--color-primary);
+    }
+    .visit-timeline .timeline-item {
+        position: relative;
+        padding-bottom: 2rem;
+    }
+    .visit-timeline .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -1.5rem;
+        top: 0.5rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: var(--color-primary);
+        border: 3px solid white;
+        box-shadow: 0 0 0 2px var(--color-primary);
+    }
+    .wishlist-card {
+        border-left: 4px solid var(--color-primary);
+    }
+    .notification-item.unread {
+        background-color: rgba(27, 94, 32, 0.05);
+        border-left: 4px solid var(--color-primary);
+    }
+    .review-card {
+        border-left: 4px solid var(--color-accent);
+    }
+    .rating-stars {
+        font-size: 1.25rem;
+    }
+    .rating-stars .text-warning {
+        color: #FFD700 !important;
+    }
+    .tab-content {
+        animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3">
+            <div class="card account-sidebar mb-4">
+                <div class="card-body text-center p-4">
+                    <div class="avatar-upload mb-3">
+                        {% if user_profile.avatar %}
+                        <img src="{{ user_profile.avatar.url }}" alt="{{ user_profile.get_display_name }}" class="avatar-preview" id="avatarPreview">
+                        {% else %}
+                        <div class="avatar-preview d-flex align-items-center justify-content-center bg-light" id="avatarPreview">
+                            <i class="fas fa-user fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <label for="avatarInput" class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="fas fa-camera me-1"></i> Change
+                            <input type="file" id="avatarInput" name="avatar" accept="image/*" hidden>
+                        </label>
+                    </div>
+                    <h5 class="mb-1">{{ user_profile.get_display_name }}</h5>
+                    <small class="text-muted">@{{ user_profile.username }}</small>
+                    {% if user_profile.is_travel_expert %}
+                    <span class="badge bg-warning text-dark mt-2"><i class="fas fa-medal me-1"></i> Travel Expert</span>
+                    {% endif %}
+                </div>
+                <div class="card-body border-top">
+                    <nav class="nav flex-column account-nav" role="tablist">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" 
+                           href="{% url 'accounts:profile' %}" role="tab">
+                            <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                        </a>
+                        <a class="nav-link {% if 'profile_edit' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'accounts:profile_edit' %}" role="tab">
+                            <i class="fas fa-user-edit me-2"></i> Edit Profile
+                        </a>
+                        <a class="nav-link {% if 'travel_preferences' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'accounts:travel_preferences' %}" role="tab">
+                            <i class="fas fa-compass me-2"></i> Travel Preferences
+                        </a>
+                        <a class="nav-link {% if 'notification_preferences' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'accounts:notification_preferences' %}" role="tab">
+                            <i class="fas fa-bell me-2"></i> Notifications
+                        </a>
+                        <hr class="my-2">
+                        <a class="nav-link {% if 'bookmark_list' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'accounts:bookmark_list' %}" role="tab">
+                            <i class="fas fa-bookmark me-2"></i> Saved Places
+                            {% if user.bookmarks.count > 0 %}
+                            <span class="badge bg-primary ms-auto">{{ user.bookmarks.count }}</span>
+                            {% endif %}
+                        </a>
+                        <a class="nav-link {% if 'visit_list' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'accounts:visit_list' %}" role="tab">
+                            <i class="fas fa-footprints me-2"></i> Travel History
+                            {% if user.visits.count > 0 %}
+                            <span class="badge bg-success ms-auto">{{ user.visits.count }}</span>
+                            {% endif %}
+                        </a>
+                        <a class="nav-link {% if 'wishlist_list' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'accounts:wishlist_list' %}" role="tab">
+                            <i class="fas fa-heart me-2"></i> Wishlist
+                            {% if user.wishlist.count > 0 %}
+                            <span class="badge bg-danger ms-auto">{{ user.wishlist.count }}</span>
+                            {% endif %}
+                        </a>
+                        <a class="nav-link {% if 'review_list' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'accounts:review_list' %}" role="tab">
+                            <i class="fas fa-star me-2"></i> My Reviews
+                            {% if user.reviews.count > 0 %}
+                            <span class="badge bg-warning ms-auto">{{ user.reviews.count }}</span>
+                            {% endif %}
+                        </a>
+                        <a class="nav-link {% if 'address_list' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'accounts:address_list' %}" role="tab">
+                            <i class="fas fa-map-marker-alt me-2"></i> Addresses
+                        </a>
+                        <hr class="my-2">
+                        <a class="nav-link" href="{% url 'accounts:password_change' %}" role="tab">
+                            <i class="fas fa-lock me-2"></i> Change Password
+                        </a>
+                        <a class="nav-link text-danger" href="{% url 'accounts:logout' %}" role="tab">
+                            <i class="fas fa-sign-out-alt me-2"></i> Logout
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            {% block account_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Avatar preview
+    document.getElementById('avatarInput')?.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('avatarPreview').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Tab persistence
+    document.querySelectorAll('.account-nav .nav-link').forEach(link => {
+        link.addEventListener('click', function() {
+            document.querySelectorAll('.account-nav .nav-link').forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>
+{% endblock %}

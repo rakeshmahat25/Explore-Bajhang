@@ -15,4 +15,6 @@ class ProductionSmokeTests(TestCase):
     def test_health_endpoint(self):
         response = self.client.get('/health/')
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {'status': 'ok'})
+        data = response.json()
+        self.assertIn('status', data)
+        self.assertIn(data['status'], ['healthy', 'degraded', 'unhealthy'])

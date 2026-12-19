@@ -1,0 +1,449 @@
+[
+  {
+    "model": "Home.itinerary",
+    "pk": 1,
+    "fields": {
+      "title": "3 Days Bajhang Highlights - Temples, Lakes & History",
+      "slug": "3-days-bajhang-highlights",
+      "duration_days": 3,
+      "region": "bajhang",
+      "difficulty": "easy",
+      "best_season": "October-May",
+      "overview": "Perfect short introduction to Bajhang district - visit Chainpur's historic sites, Surma Sarovar Lake, and Badimalika Temple with comfortable drives and short walks.",
+      "day_by_day": [
+        {
+          "day": 1,
+          "title": "Chainpur Exploration - History & Culture",
+          "description": "Arrive in Chainpur (Bajhang HQ). Visit Bajhang Durbar (Mellek Durbar ruins), Chainpur Bazar, Seti River suspension bridge, and local temples. Evening cultural program with Deuda dance at hotel.",
+          "distance_km": 10,
+          "altitude_gain": 200,
+          "overnight": "Chainpur (Hotel/Homestay)"
+        },
+        {
+          "day": 2,
+          "title": "Surma Sarovar Sacred Lake Day Trip",
+          "description": "Early drive to Talkot (2hrs) → Trek to Surma Sarovar (3-4hrs moderate). Holy dip, explore the three-cornered lake, visit lakeside shrines. Return to Talkot → Drive back to Chainpur.",
+          "distance_km": 80,
+          "altitude_gain": 1200,
+          "overnight": "Chainpur (Hotel/Homestay)"
+        },
+        {
+          "day": 3,
+          "title": "Badimalika Temple & Departure",
+          "description": "Drive to Martadi via Bajura (4hrs) → Visit Nateshwori Temple → Continue to Badimalika base (2hrs rough road) → Short walk to temple viewpoint → Return to Martadi → Drive to Dhangadhi for departure.",
+          "distance_km": 200,
+          "altitude_gain": 800,
+          "overnight": "Departure"
+        }
+      ],
+      "includes": "Accommodation (2 nights), meals (breakfast/dinner), transport (private jeep), guide, park/entry permits, cultural program",
+      "excludes": "Lunch, personal expenses, tips, travel insurance, alcoholic beverages",
+      "price_estimate": "NPR 35,000-45,000 per person (twin sharing)",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 1,
+      "meta_title": "3 Days Bajhang Highlights Itinerary - Temples, Lakes & History",
+      "meta_description": "3-day Bajhang tour covering Chainpur history, Surma Sarovar sacred lake, and Badimalika Temple. Perfect short Far West Nepal experience.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.itinerary",
+    "pk": 2,
+    "fields": {
+      "title": "7 Days Saipal Circuit Trek - Remote Himalayan Wilderness",
+      "slug": "7-days-saipal-circuit-trek",
+      "duration_days": 7,
+      "region": "saipal",
+      "difficulty": "hard",
+      "best_season": "April-May, October-November",
+      "overview": "Classic trek around the sacred Saipal Himal (7,031m) through Bhote villages, high passes, and pristine valleys - a true wilderness experience in Far West Nepal.",
+      "day_by_day": [
+        {
+          "day": 1,
+          "title": "Chainpur to Talkot - Gateway to Saipal",
+          "description": "Drive from Chainpur to Talkot (4hrs, 80km rough road) through scenic Seti River valley. Overnight in Talkot. Acclimatization walk to nearby viewpoint.",
+          "distance_km": 80,
+          "altitude_gain": 500,
+          "overnight": "Talkot (Homestay)"
+        },
+        {
+          "day": 2,
+          "title": "Talkot to Kanda - Entering Bhote Country",
+          "description": "Trek from Talkot to Kanda (6-7hrs) through rhododendron forests and traditional villages. First views of Saipal Himal. Enter Saipal Rural Municipality. Cultural evening with Bhote community.",
+          "distance_km": 18,
+          "altitude_gain": 1200,
+          "overnight": "Kanda (Homestay)"
+        },
+        {
+          "day": 3,
+          "title": "Kanda to Saipal Base Camp",
+          "description": "Trek to Saipal Base Camp (5-6hrs) through alpine pastures and glacial moraines. Spectacular views of Saipal north face (7,031m). Explore base camp area. Sunset photography session.",
+          "distance_km": 12,
+          "altitude_gain": 1000,
+          "overnight": "Saipal Base Camp (Camping)"
+        },
+        {
+          "day": 4,
+          "title": "Acclimatization & Exploration Day",
+          "description": "Rest day at base camp. Optional hike to Saipal Glacier viewpoint (4,500m). Photography of mountain flora/fauna. Cultural interaction with visiting shepherds. Stargazing at night.",
+          "distance_km": 5,
+          "altitude_gain": 300,
+          "overnight": "Saipal Base Camp (Camping)"
+        },
+        {
+          "day": 5,
+          "title": "Base Camp to Ghusa Village",
+          "description": "Descend to Ghusa (5-6hrs) - the last village before Tibet. Visit ancient monastery, meet Bhote elders, learn about salt trade history. Traditional Tibetan dinner with butter tea.",
+          "distance_km": 15,
+          "altitude_gain": -600,
+          "overnight": "Ghusa (Homestay)"
+        },
+        {
+          "day": 6,
+          "title": "Ghusa to Talkot via Nara La Viewpoint",
+          "description": "Trek to Nara La pass viewpoint (4,620m) for panoramic views into Tibet (3-4hrs) → Descend to Talkot (4-5hrs). Celebration dinner with trek crew.",
+          "distance_km": 22,
+          "altitude_gain": 1000,
+          "overnight": "Talkot (Homestay)"
+        },
+        {
+          "day": 7,
+          "title": "Talkot to Chainpur - Departure",
+          "description": "Drive back to Chainpur (4hrs). Lunch in Chainpur. Drive to Dhangadhi (5hrs) for flight/bus departure. Trip ends.",
+          "distance_km": 130,
+          "altitude_gain": -1500,
+          "overnight": "Departure"
+        }
+      ],
+      "includes": "Accommodation (3 nights homestay, 3 nights camping), all meals, permits (Restricted Area, TIMS), guide, porters (1:2 ratio), camping gear, kitchen crew, transport",
+      "excludes": "Personal gear, tips, insurance, alcoholic beverages, extra snacks, emergency evacuation",
+      "price_estimate": "NPR 120,000-150,000 per person (group of 4+)",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 2,
+      "meta_title": "7 Days Saipal Circuit Trek Itinerary - Remote Himalayan Wilderness",
+      "meta_description": "7-day Saipal Himal trek through Bhote villages, base camp at 4,200m, Nara La pass, and Tibetan culture. Ultimate Far West Nepal adventure.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.itinerary",
+    "pk": 3,
+    "fields": {
+      "title": "5 Days Khaptad National Park - Meadows, Wildlife & Spirituality",
+      "slug": "5-days-khaptad-national-park",
+      "duration_days": 5,
+      "region": "khaptad",
+      "difficulty": "moderate",
+      "best_season": "April-May, October-November",
+      "overview": "Explore Khaptad's rolling meadows (patan), visit Khaptad Baba Ashram, Tribeni confluence, and spot Himalayan wildlife in this unique mid-mountain ecosystem.",
+      "day_by_day": [
+        {
+          "day": 1,
+          "title": "Arrival at Khaptad Entry - Bichpani",
+          "description": "Drive from Chainpur/Silgadhi to Bichpani park entry (3-4hrs). Permit formalities. Trek to Khaptad Baba Ashram (3-4hrs through oak forest). Evening prayers at ashram.",
+          "distance_km": 50,
+          "altitude_gain": 1000,
+          "overnight": "Khaptad Baba Ashram"
+        },
+        {
+          "day": 2,
+          "title": "Tribeni Confluence & Meadow Exploration",
+          "description": "Trek to Tribeni sacred confluence (2hrs). Explore three river meeting point. Continue to meadows (patan) for wildflower photography. Visit meditation caves. Return to ashram.",
+          "distance_km": 10,
+          "altitude_gain": 300,
+          "overnight": "Khaptad Baba Ashram"
+        },
+        {
+          "day": 3,
+          "title": "Khaptad Lake (Khaptad Daha) & Wildlife Watching",
+          "description": "Trek to Khaptad Lake (3hrs) - serene high-altitude lake. Bird watching (Himalayan monal, pheasants). Possible musk deer/red panda signs. Picnic lunch by lake. Return via different meadow route.",
+          "distance_km": 15,
+          "altitude_gain": 400,
+          "overnight": "Khaptad Baba Ashram"
+        },
+        {
+          "day": 4,
+          "title": "Sahashra Linga & Return Trek",
+          "description": "Visit Sahashra Linga (thousand lingams) sacred site. Descend to Bichpani (3-4hrs). Drive to Silgadhi/Chainpur. Cultural dinner with local community.",
+          "distance_km": 15,
+          "altitude_gain": -1000,
+          "overnight": "Silgadhi or Chainpur (Hotel)"
+        },
+        {
+          "day": 5,
+          "title": "Departure",
+          "description": "Morning visit to local market. Drive to Dhangadhi for departure. Trip ends.",
+          "distance_km": 100,
+          "altitude_gain": -1500,
+          "overnight": "Departure"
+        }
+      ],
+      "includes": "Accommodation (3 nights ashram/guesthouse, 1 night hotel), all meals, park permits, guide, transport, ashram donation",
+      "excludes": "Personal expenses, tips, insurance, extra activities",
+      "price_estimate": "NPR 55,000-70,000 per person",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 3,
+      "meta_title": "5 Days Khaptad National Park Itinerary - Meadows, Wildlife & Spirituality",
+      "meta_description": "5-day Khaptad National Park trek - rolling meadows, Khaptad Baba Ashram, Tribeni confluence, wildlife, and spiritual retreat in Far West Nepal.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.itinerary",
+    "pk": 4,
+    "fields": {
+      "title": "4 Days Ramaroshan Lakes & Achham Culture",
+      "slug": "4-days-ramaroshan-lakes-achham",
+      "duration_days": 4,
+      "region": "ramaroshan",
+      "difficulty": "moderate",
+      "best_season": "April-May, October-November",
+      "overview": "Discover the 12 mystical lakes of Ramaroshan, explore Achham's cultural heritage, and experience rural Far West Nepal hospitality.",
+      "day_by_day": [
+        {
+          "day": 1,
+          "title": "Mangalsen to Ramaroshan",
+          "description": "Drive from Dhangadhi/Surkhet to Mangalsen (Achham HQ) (4-5hrs). Continue to Jadanga (Ramaroshan RM office) (2hrs). Trek to first lake cluster (2hrs). Sunset at lakes.",
+          "distance_km": 150,
+          "altitude_gain": 1500,
+          "overnight": "Jadanga/Ramaroshan (Homestay/Camping)"
+        },
+        {
+          "day": 2,
+          "title": "Exploring the 12 Lakes (Dwadash Sarovar)",
+          "description": "Full day exploring the lake cluster. Visit major lakes: Taal, Bhairab, Kali, Surya, Chandra, etc. Each has unique color and legend. Picnic lunch. Photography session. Cultural interaction with locals.",
+          "distance_km": 8,
+          "altitude_gain": 300,
+          "overnight": "Jadanga/Ramaroshan (Homestay/Camping)"
+        },
+        {
+          "day": 3,
+          "title": "Achham Cultural Tour",
+          "description": "Drive to Mangalsen. Visit Ramaroshan Temple, Mangalsen Durbar ruins, local bazaar. Meet traditional healers (Dhami/Jhankri). Deuda dance workshop. Drive to Doti (Silgadhi) (3hrs).",
+          "distance_km": 50,
+          "altitude_gain": -800,
+          "overnight": "Silgadhi (Hotel)"
+        },
+        {
+          "day": 4,
+          "title": "Khaptad Viewpoint & Departure",
+          "description": "Morning drive to Khaptad National Park viewpoint (1hr) for panoramic Himalayan views. Return to Silgadhi. Drive to Dhangadhi (3hrs) for departure.",
+          "distance_km": 100,
+          "altitude_gain": 500,
+          "overnight": "Departure"
+        }
+      ],
+      "includes": "Accommodation (3 nights), all meals, transport, guide, permits, cultural activities",
+      "excludes": "Personal expenses, tips, insurance, alcoholic beverages",
+      "price_estimate": "NPR 45,000-55,000 per person",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 4,
+      "meta_title": "4 Days Ramaroshan Lakes & Achham Culture Itinerary",
+      "meta_description": "4-day Ramaroshan tour - 12 mystical lakes, Achham culture, Deuda dance, and Khaptad views. Hidden gem of Far West Nepal.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.itinerary",
+    "pk": 5,
+    "fields": {
+      "title": "10 Days Far West Nepal Grand Circuit - Ultimate Explorer",
+      "slug": "10-days-far-west-grand-circuit",
+      "duration_days": 10,
+      "region": "farwest",
+      "difficulty": "hard",
+      "best_season": "April-May, October-November",
+      "overview": "The ultimate Far West Nepal experience covering Bajhang, Doti, Achham, Bajura, and Darchula - from Terai to high Himalayas, culture to wilderness.",
+      "day_by_day": [
+        {
+          "day": 1,
+          "title": "Dhangadhi to Chainpur - Gateway to Far West",
+          "description": "Fly Kathmandu to Dhangadhi (1hr 15min) or drive overnight. Drive to Chainpur (Bajhang HQ) (5hrs). Evening orientation and cultural program.",
+          "distance_km": 200,
+          "altitude_gain": 1200,
+          "overnight": "Chainpur (Hotel)"
+        },
+        {
+          "day": 2,
+          "title": "Chainpur & Surma Sarovar",
+          "description": "Morning: Bajhang Durbar, Chainpur Bazar. Afternoon: Drive to Talkot → Trek to Surma Sarovar (3-4hrs). Return to Chainpur.",
+          "distance_km": 80,
+          "altitude_gain": 1200,
+          "overnight": "Chainpur (Hotel)"
+        },
+        {
+          "day": 3,
+          "title": "Chainpur to Silgadhi (Doti) via Dipayal",
+          "description": "Scenic drive through Seti River valley to Dipayal Silgadhi (Doti HQ) (4hrs). Visit Doti Palace ruins, Seti River. Continue to Silgadhi. Khaptad briefing.",
+          "distance_km": 100,
+          "altitude_gain": -500,
+          "overnight": "Silgadhi (Hotel)"
+        },
+        {
+          "day": 4,
+          "title": "Khaptad National Park Day Trek",
+          "description": "Drive to Bichpani → Trek to Khaptad Baba Ashram (3-4hrs). Visit ashram, Tribeni confluence. Return to Silgadhi.",
+          "distance_km": 60,
+          "altitude_gain": 1000,
+          "overnight": "Silgadhi (Hotel)"
+        },
+        {
+          "day": 5,
+          "title": "Silgadhi to Mangalsen (Achham) & Ramaroshan",
+          "description": "Drive to Mangalsen (2hrs). Continue to Ramaroshan Jadanga (2hrs). Trek to lake cluster. Explore 2-3 lakes.",
+          "distance_km": 80,
+          "altitude_gain": 1500,
+          "overnight": "Ramaroshan (Homestay/Camping)"
+        },
+        {
+          "day": 6,
+          "title": "Full Day Ramaroshan Lakes",
+          "description": "Explore all accessible lakes of the 12-lake cluster. Photography, nature walks, cultural interaction. Return to Mangalsen.",
+          "distance_km": 15,
+          "altitude_gain": 300,
+          "overnight": "Mangalsen (Hotel)"
+        },
+        {
+          "day": 7,
+          "title": "Mangalsen to Martadi (Bajura)",
+          "description": "Drive through rugged terrain to Martadi (Bajura HQ) (5-6hrs). Visit Nateshwori Temple. Badimalika briefing.",
+          "distance_km": 120,
+          "altitude_gain": 800,
+          "overnight": "Martadi (Hotel/Homestay)"
+        },
+        {
+          "day": 8,
+          "title": "Badimalika Temple Day Trip",
+          "description": "Drive to Badimalika base (3hrs rough road) → Trek to temple (2hrs). Explore meadows, 360° Himalayan views. Return to Martadi.",
+          "distance_km": 80,
+          "altitude_gain": 2800,
+          "overnight": "Martadi (Hotel/Homestay)"
+        },
+        {
+          "day": 9,
+          "title": "Martadi to Darchula via Bajhang",
+          "description": "Long drive back through Bajhang to Darchula (8-9hrs). Cross Seti and Kali river valleys. Scenic mountain drive.",
+          "distance_km": 250,
+          "altitude_gain": -1000,
+          "overnight": "Darchula (Hotel)"
+        },
+        {
+          "day": 10,
+          "title": "Api Base Camp Viewpoint & Departure",
+          "description": "Morning drive to Gokuleshwar → Short trek to Api Himal viewpoint (2-3hrs). Return to Darchula. Drive to Dhangadhi (6hrs) for flight departure.",
+          "distance_km": 220,
+          "altitude_gain": 1000,
+          "overnight": "Departure"
+        }
+      ],
+      "includes": "Accommodation (9 nights), all meals, transport (private jeep), all permits (TIMS, restricted areas for Saipal/Api if added), guides, cultural programs, park fees",
+      "excludes": "Personal gear, tips, insurance, alcoholic beverages, Saipal/Api restricted area permits (optional add-on), emergency evacuation",
+      "price_estimate": "NPR 180,000-220,000 per person (group of 4+)",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 5,
+      "meta_title": "10 Days Far West Nepal Grand Circuit - Ultimate Explorer Itinerary",
+      "meta_description": "10-day ultimate Far West Nepal circuit - Bajhang, Doti, Achham, Bajura, Darchula. Temples, lakes, meadows, high Himalayas, and deep culture.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.itinerary",
+    "pk": 6,
+    "fields": {
+      "title": "3 Days Api Himal Viewpoint Trek - Darchula Highlights",
+      "slug": "3-days-api-himal-viewpoint",
+      "duration_days": 3,
+      "region": "api",
+      "difficulty": "moderate",
+      "best_season": "April-May, October-November",
+      "overview": "Short trek to stunning Api Himal (7,132m) viewpoints through the culturally rich Byas Valley with Tibetan villages.",
+      "day_by_day": [
+        {
+          "day": 1,
+          "title": "Darchula to Gokuleshwar - Byas Valley Entry",
+          "description": "Drive from Darchula HQ to Gokuleshwar (2hrs). Cross into Byas Valley. Visit Tinkar village - traditional Tibetan architecture, monastery. Cultural evening.",
+          "distance_km": 40,
+          "altitude_gain": 800,
+          "overnight": "Tinkar (Homestay)"
+        },
+        {
+          "day": 2,
+          "title": "Api Himal Viewpoint Trek",
+          "description": "Trek to Api Base Camp viewpoint (4-5hrs) through alpine meadows. Panoramic views of Api (7,132m), Nampa, Jethi Bahurani. Picnic lunch. Return to Tinkar.",
+          "distance_km": 15,
+          "altitude_gain": 1000,
+          "overnight": "Tinkar (Homestay)"
+        },
+        {
+          "day": 3,
+          "title": "Byas Valley Cultural Tour & Departure",
+          "description": "Visit Chhangru and Tipa villages. Malika Arjun Temple cave. Drive to Darchula → Dhangadhi for departure.",
+          "distance_km": 60,
+          "altitude_gain": -1500,
+          "overnight": "Departure"
+        }
+      ],
+      "includes": "Accommodation (2 nights homestay), all meals, transport, guide, restricted area permit for Byas Valley, cultural activities",
+      "excludes": "Personal expenses, tips, insurance, Api Restricted Area Permit (for base camp - optional)",
+      "price_estimate": "NPR 55,000-70,000 per person",
+      "is_featured": false,
+      "is_active": true,
+      "sort_order": 6,
+      "meta_title": "3 Days Api Himal Viewpoint Trek - Darchula Byas Valley",
+      "meta_description": "3-day Api Himal trek - Byas Valley Tibetan villages, 7,132m Api views, Malika Arjun cave temple, and trans-Himalayan culture in Darchula.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.itinerary",
+    "pk": 7,
+    "fields": {
+      "title": "2 Days Terai Wildlife & Tharu Culture - Kailali/Kanchanpur",
+      "slug": "2-days-terai-wildlife-tharu-culture",
+      "duration_days": 2,
+      "region": "sudurpashchim",
+      "difficulty": "easy",
+      "best_season": "October-March",
+      "overview": "Easy Terai experience - Tikapur Park, Rani Tal, Tharu village homestay, and optional Shuklaphanta National Park wildlife safari.",
+      "day_by_day": [
+        {
+          "day": 1,
+          "title": "Tikapur Park & Tharu Village",
+          "description": "Drive from Dhangadhi to Tikapur Park (30min). Boating on Rani Tal, visit Tikapur Palace. Drive to Tharu village (Bhada/Bijaypur). Homestay check-in. Tharu cultural program - Jhumra dance, traditional dinner (Dhikri, fish, pork).",
+          "distance_km": 30,
+          "altitude_gain": 0,
+          "overnight": "Tharu Village (Homestay)"
+        },
+        {
+          "day": 2,
+          "title": "Tharu Culture & Optional Shuklaphanta Safari",
+          "description": "Morning: Village walk, traditional farming demo, handicraft workshop. Option A: Drive to Shuklaphanta National Park (1hr) for jeep safari (swamp deer, tigers, elephants, birds). Option B: Tharu cooking class, river fishing. Lunch. Drive to Dhangadhi/Mahendranagar for departure.",
+          "distance_km": 50,
+          "altitude_gain": 0,
+          "overnight": "Departure"
+        }
+      ],
+      "includes": "Accommodation (1 night homestay), all meals, transport, guide, cultural activities, park entry (if Shuklaphanta chosen)",
+      "excludes": "Personal expenses, tips, insurance, Shuklaphanta jeep safari cost (NPR 3,000 extra)",
+      "price_estimate": "NPR 15,000-25,000 per person",
+      "is_featured": true,
+      "is_active": true,
+      "sort_order": 7,
+      "meta_title": "2 Days Terai Wildlife & Tharu Culture - Kailali/Kanchanpur",
+      "meta_description": "2-day Far West Terai experience - Tharu homestay, Tikapur Park, Rani Tal, cultural program, and optional Shuklaphanta wildlife safari.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  }
+]

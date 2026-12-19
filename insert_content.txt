@@ -1,0 +1,136 @@
+<!-- Caste Communities -->
+{% if communities %}
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Communities of Far West Nepal</h2>
+            <p>Discover the diverse cultures, traditions, and histories of Sudurpashchim's people</p>
+        </div>
+        <div class="row g-4">
+            {% for community in communities %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 blog-card">
+                    <div class="position-relative">
+                        {% if community.hero_image %}
+                        <img src="{{ community.hero_image.url }}" class="card-img-top" alt="{{ community.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <img src="{% static 'images/bajhang.jpg' %}" class="card-img-top" alt="{{ community.name }}" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        {% if community.is_featured %}
+                        <span class="business-badge">Featured</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ community.name }}</h5>
+                        <p class="card-text">{{ community.short_description|default:community.description|truncatewords:18 }}</p>
+                        <div class="d-flex justify-content-between align-items-center small text-muted">
+                            <span><i class="fas fa-map-marker-alt me-1"></i>{{ community.region|default:'Far West Nepal' }}</span>
+                            <span><i class="fas fa-eye me-1"></i>{{ community.visit_count }} views</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top">
+                        <a href="{% url 'Home:caste_community_detail' community.slug %}" class="btn btn-outline-primary btn-sm w-100">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'Home:caste_community_list' %}" class="btn btn-primary btn-lg">Explore All Communities</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Festivals -->
+{% if festivals %}
+<section class="section section-light">
+    <div class="container">
+        <div class="section-title">
+            <h2>Featured Festivals</h2>
+            <p>Vibrant celebrations across Sudurpashchim Province</p>
+        </div>
+        <div class="row g-4">
+            {% for festival in festivals %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 event-card">
+                    <div class="position-relative">
+                        {% if festival.image %}
+                        <img src="{{ festival.image.url }}" class="card-img-top" alt="{{ festival.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <img src="{% static 'images/surma9.jpg' %}" class="card-img-top" alt="{{ festival.name }}" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        <div class="event-date">
+                            <span class="day">{{ festival.start_day }}</span>
+                            <span class="month">{{ festival.start_month|date:"M" }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <span class="badge bg-light text-dark mb-2">{{ festival.get_festival_type_display }}</span>
+                        <h5 class="card-title">{{ festival.name }}</h5>
+                        <p class="card-text">{{ festival.short_description|truncatewords:15 }}</p>
+                        <div class="d-flex align-items-center text-muted small mb-2">
+                            <i class="fas fa-map-marker-alt me-2"></i>{{ festival.location }}
+                        </div>
+                        {% if festival.districts %}
+                        <div class="d-flex align-items-center text-muted small">
+                            <i class="fas fa-map me-2"></i>{{ festival.districts|truncatechars:30 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="{% url 'Home:festival_detail' festival.slug %}" class="btn btn-outline-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'Home:festival_list' %}" class="btn btn-primary btn-lg">View All Festivals</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Itineraries -->
+{% if itineraries %}
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Curated Itineraries</h2>
+            <p>Ready-to-book multi-day journeys through Far West Nepal</p>
+        </div>
+        <div class="row g-4">
+            {% for itinerary in itineraries %}
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    {% if itinerary.hero_image %}
+                    <img src="{{ itinerary.hero_image.url }}" class="card-img-top" alt="{{ itinerary.title }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <img src="{% static 'images/chainpur.jpg' %}" class="card-img-top" alt="{{ itinerary.title }}" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <span class="badge bg-primary mb-2">{{ itinerary.duration_days }} Days</span>
+                        <h5 class="card-title">{{ itinerary.title }}</h5>
+                        <p class="card-text">{{ itinerary.overview|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-warning text-dark">{{ itinerary.get_difficulty_display }}</span>
+                            <span class="badge bg-info">{{ itinerary.get_region_display }}</span>
+                        </div>
+                        {% if itinerary.price_estimate %}
+                        <p class="fw-bold text-primary">{{ itinerary.price_estimate }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="{% url 'Home:itinerary_detail' itinerary.slug %}" class="btn btn-primary w-100">View Itinerary</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'Home:itinerary_list' %}" class="btn btn-primary btn-lg">View All Itineraries</a>
+        </div>
+    </div>
+</section>
+{% endif %}

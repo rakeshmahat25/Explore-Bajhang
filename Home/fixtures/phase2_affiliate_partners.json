@@ -1,0 +1,242 @@
+[
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 1,
+    "fields": {
+      "name": "Booking.com",
+      "slug": "booking-com",
+      "partner_type": "booking",
+      "affiliate_url": "https://www.booking.com/affiliate/",
+      "description": "World's leading accommodation booking platform with hotels, homestays, and guesthouses in Dhangadhi, Chainpur, Silgadhi, and major Far West towns.",
+      "commission_rate": "4-6% per completed booking",
+      "cookie_duration": "30 days",
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 1,
+      "meta_title": "Booking.com Affiliate - Far West Nepal Hotels & Homestays",
+      "meta_description": "Book hotels and homestays in Far West Nepal via Booking.com affiliate - Chainpur, Dhangadhi, Silgadhi, and trekking base camps.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 2,
+    "fields": {
+      "name": "Agoda",
+      "slug": "agoda",
+      "partner_type": "booking",
+      "affiliate_url": "https://www.agoda.com/affiliate/",
+      "description": "Popular Asian-focused booking platform with good coverage of Nepal hotels and emerging homestay listings in Far West.",
+      "commission_rate": "4-5% per booking",
+      "cookie_duration": "30 days",
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 2,
+      "meta_title": "Agoda Affiliate - Nepal Hotel Bookings for Far West",
+      "meta_description": "Book hotels in Dhangadhi, Mahendranagar, and Far West Nepal via Agoda affiliate partner.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 3,
+    "fields": {
+      "name": "World Nomads",
+      "slug": "world-nomads",
+      "partner_type": "insurance",
+      "affiliate_url": "https://www.worldnomads.com/affiliates",
+      "description": "Travel insurance designed for adventurous travelers - covers trekking up to 6,000m, emergency evacuation, and adventure activities. Essential for Saipal/Api treks.",
+      "commission_rate": "$10-30 per policy sale",
+      "cookie_duration": "30 days",
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 3,
+      "meta_title": "World Nomads Travel Insurance - Trekking Coverage for Far West Nepal",
+      "meta_description": "Get travel insurance for Far West Nepal treks - covers high-altitude trekking, emergency evacuation, and adventure sports via World Nomads affiliate.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 4,
+    "fields": {
+      "name": "SafetyWing",
+      "slug": "safetywing",
+      "partner_type": "insurance",
+      "affiliate_url": "https://safetywing.com/ambassador",
+      "description": "Flexible travel medical insurance for digital nomads and long-term travelers. Covers trekking, COVID-19, and can be purchased mid-trip.",
+      "commission_rate": "$10 per signup + recurring",
+      "cookie_duration": "30 days",
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 4,
+      "meta_title": "SafetyWing Travel Insurance - Flexible Coverage for Nepal Treks",
+      "meta_description": "Flexible travel insurance for Nepal trekking - buy anytime, covers high altitude, COVID-19 via SafetyWing affiliate.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 5,
+    "fields": {
+      "name": "REI Co-op",
+      "slug": "rei-coop",
+      "partner_type": "gear",
+      "affiliate_url": "https://www.rei.com/affiliate",
+      "description": "Premium outdoor gear retailer - trekking boots, down jackets, sleeping bags, backpacks, and technical equipment for Himalayan treks.",
+      "commission_rate": "5% per sale",
+      "cookie_duration": "15 days",
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 5,
+      "meta_title": "REI Co-op Affiliate - Himalayan Trekking Gear & Equipment",
+      "meta_description": "Shop premium trekking gear for Far West Nepal - boots, jackets, sleeping bags, backpacks via REI affiliate.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 6,
+    "fields": {
+      "name": "Decathlon",
+      "slug": "decathlon",
+      "partner_type": "gear",
+      "affiliate_url": "https://www.decathlon.com/affiliate",
+      "description": "Affordable outdoor gear - Forclaz trekking line, Quechua camping, hiking shoes, and budget-friendly equipment for Nepal treks.",
+      "commission_rate": "3-5% per sale",
+      "cookie_duration": "30 days",
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 6,
+      "meta_title": "Decathlon Affiliate - Budget Trekking Gear for Nepal",
+      "meta_description": "Affordable trekking gear for Nepal - Forclaz hiking, Quechua camping, shoes via Decathlon affiliate partner.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 7,
+    "fields": {
+      "name": "Himalayan Guides Nepal",
+      "slug": "himalayan-guides-nepal",
+      "partner_type": "guide",
+      "affiliate_url": "https://himalayanguidesnepal.com/partner",
+      "description": "Licensed trekking agency specializing in Far West Nepal - Saipal, Api, Khaptad, Ramaroshan. Provides certified guides, porters, permits, and full logistics.",
+      "commission_rate": "10% of package value",
+      "cookie_duration": "60 days",
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 7,
+      "meta_title": "Himalayan Guides Nepal - Far West Trekking Agency Partner",
+      "meta_description": "Book certified guides and porters for Saipal, Api, Khaptad, Ramaroshan treks via Himalayan Guides Nepal affiliate - local experts in Far West.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 8,
+    "fields": {
+      "name": "Far West Trekking Collective",
+      "slug": "far-west-trekking-collective",
+      "partner_type": "guide",
+      "affiliate_url": "https://farwesttrekking.com/partner",
+      "description": "Community-based guide collective from Chainpur, Silgadhi, and Darchula. Local guides with intimate knowledge of hidden gems, culture, and terrain.",
+      "commission_rate": "12% of guide fees",
+      "cookie_duration": "60 days",
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 8,
+      "meta_title": "Far West Trekking Collective - Local Guide Partnership",
+      "meta_description": "Hire local guides from Far West Nepal communities - Chainpur, Silgadhi, Darchula experts for hidden gems and cultural treks via affiliate.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 9,
+    "fields": {
+      "name": "Tharu Homestay Network",
+      "slug": "tharu-homestay-network",
+      "partner_type": "homestay",
+      "affiliate_url": "https://tharuhomestay.org/partner",
+      "description": "Network of authentic Tharu homestays in Kailali and Kanchanpur. Cultural immersion, traditional food, dance, and village life experience.",
+      "commission_rate": "15% per booking",
+      "cookie_duration": "30 days",
+      "is_active": true,
+      "is_featured": true,
+      "sort_order": 9,
+      "meta_title": "Tharu Homestay Network - Authentic Cultural Stays in Far West Terai",
+      "meta_description": "Book authentic Tharu homestays in Kailali/Kanchanpur - cultural immersion, traditional food, dance via Tharu Homestay Network affiliate.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 10,
+    "fields": {
+      "name": "Bhote Village Homestays",
+      "slug": "bhote-village-homestays",
+      "partner_type": "homestay",
+      "affiliate_url": "https://bhotehomestay.com/partner",
+      "description": "Authentic Bhote (Tibetan) homestays in Saipal, Byas, and Ghusa villages. Tibetan culture, butter tea, monastery visits, and high Himalayan hospitality.",
+      "commission_rate": "15% per booking",
+      "cookie_duration": "30 days",
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 10,
+      "meta_title": "Bhote Village Homestays - Tibetan Culture Stays in High Himalayas",
+      "meta_description": "Stay in Bhote villages near Saipal/Api - Tibetan culture, monastery visits, butter tea, high Himalayan hospitality via affiliate.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 11,
+    "fields": {
+      "name": "Yatri Bus & Jeep Service",
+      "slug": "yatri-bus-jeep",
+      "partner_type": "transport",
+      "affiliate_url": "https://yatritransport.com/affiliate",
+      "description": "Reliable tourist bus and private jeep service connecting Kathmandu, Dhangadhi, and Far West district headquarters. Door-to-door service for trekkers.",
+      "commission_rate": "8% per booking",
+      "cookie_duration": "30 days",
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 11,
+      "meta_title": "Yatri Transport - Tourist Bus & Jeep for Far West Nepal",
+      "meta_description": "Book tourist buses and private jeeps to Dhangadhi, Chainpur, Silgadhi, Darchula via Yatri Transport affiliate - reliable Far West transport.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "Home.affiliatepartner",
+    "pk": 12,
+    "fields": {
+      "name": "Nepal Trekking Permits",
+      "slug": "nepal-trekking-permits",
+      "partner_type": "permit",
+      "affiliate_url": "https://nepalpermits.com/affiliate",
+      "description": "Online permit processing for TIMS, ACAP, and Restricted Area Permits (Saipal, Api, Byas, Upper Dolpo). Fast processing, doorstep delivery.",
+      "commission_rate": "$5 per permit application",
+      "cookie_duration": "30 days",
+      "is_active": true,
+      "is_featured": false,
+      "sort_order": 12,
+      "meta_title": "Nepal Trekking Permits Online - TIMS, Restricted Area Permits",
+      "meta_description": "Get TIMS and Restricted Area Permits for Saipal, Api, Byas Valley online via Nepal Trekking Permits affiliate - fast processing.",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  }
+]

@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+{% load seo %}
+
+{% block title %}{{ itinerary.title }} | Explore Bajhang{% endblock %}
+{% block meta_description %}{{ itinerary.meta_description|default:itinerary.overview|truncatewords:30 }}{% endblock %}
+{% block meta_keywords %}{{ itinerary.title }}, itinerary, {{ itinerary.get_region_display }}, {{ itinerary.duration_days }} days, far west nepal, trekking, travel plan{% endblock %}
+
+{% block structured_data %}
+{% itinerary_schema itinerary %}
+{% breadcrumb_schema breadcrumbs=[{'name': 'Home', 'url': '/'}, {'name': 'Itineraries', 'url': '/itineraries/'}, {'name': itinerary.title, 'url': itinerary.get_absolute_url}] %}
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section" style="background-image: url('{{ itinerary.hero_image.url|default:"{% static 'images/chainpur.jpg' %}" }}');">
+    <div class="hero-content">
+        <h1>{{ itinerary.title }}</h1>
+        <p class="lead">{{ itinerary.overview }}</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap mt-3">
+            <span class="badge bg-primary px-3 py-2">{{ itinerary.duration_days }} Days</span>
+            <span class="badge bg-warning text-dark px-3 py-2">{{ itinerary.get_difficulty_display }}</span>
+            <span class="badge bg-info px-3 py-2">{{ itinerary.get_region_display }}</span>
+        </div>
+    </div>
+</section>
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'Home:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'Home:itinerary_list' %}">Itineraries</a></li>
+            <li class="breadcrumb-item active">{{ itinerary.title }}</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Overview -->
+<section class="section" id="overview">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h2 class="mb-4">Trip Overview</h2>
+                <p class="lead">{{ itinerary.overview }}</p>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card sticky-top" style="top: 100px;">
+                    <div class="card-body">
+                        <h4 class="mb-4"><i class="fas fa-info-circle text-primary me-2"></i>Trip Details</h4>
+                        
+                        <div class="mb-3">
+                            <strong><i class="fas fa-calendar-alt text-primary me-2"></i>Duration:</strong>
+                            <p class="ms-4 mb-0">{{ itinerary.duration_days }} days</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong><i class="fas fa-globe text-primary me-2"></i>Region:</strong>
+                            <p class="ms-4 mb-0">{{ itinerary.get_region_display }}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong><i class="fas fa-signal text-primary me-2"></i>Difficulty:</strong>
+                            <p class="ms-4 mb-0">{{ itinerary.get_difficulty_display }}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong><i class="fas fa-calendar text-primary me-2"></i>Best Season:</strong>
+                            <p class="ms-4 mb-0">{{ itinerary.best_season }}</p>
+                        </div>
+                        
+                        {% if itinerary.price_estimate %}
+                        <div class="mb-3">
+                            <strong><i class="fas fa-rupee-sign text-primary me-2"></i>Estimated Cost:</strong>
+                            <p class="ms-4 mb-0">{{ itinerary.price_estimate }}</p>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button class="btn btn-primary"><i class="fas fa-share-alt me-2"></i>Share</button>
+                            <button class="btn btn-outline-primary"><i class="fas fa-download me-2"></i>Download PDF</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Affiliate Widget - Booking Platform -->
+                {% load ads %}
+                {% affiliate_widget partner_type='booking' limit=2 %}
+                
+                <!-- Affiliate Widget - Insurance -->
+                {% affiliate_widget partner_type='insurance' limit=1 %}
+                
+                <!-- Affiliate Widget - Gear -->
+                {% affiliate_widget partner_type='gear' limit=1 %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Day-by-Day Itinerary -->
+<section class="section section-light">
+    <div class="container">
+        <div class="section-title">
+            <h2>Day-by-Day Itinerary</h2>
+        </div>
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="timeline">
+                    {% for day in itinerary.day_by_day %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker">
+                            <span class="badge bg-primary fs-6">{{ day.day }}</span>
+                        </div>
+                        <div class="timeline-content card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h4 class="mb-0">Day {{ day.day }}: {{ day.title }}</h4>
+                                    <div class="text-end">
+                                        {% if day.distance_km %}
+                                        <span class="badge bg-light text-dark me-2"><i class="fas fa-road me-1"></i>{{ day.distance_km }} km</span>
+                                        {% endif %}
+                                        {% if day.altitude_gain %}
+                                        <span class="badge bg-warning text-dark"><i class="fas fa-arrow-up me-1"></i>+{{ day.altitude_gain }}m</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <p class="mb-0">{{ day.description }}</p>
+                                {% if day.overnight %}
+                                <p class="mb-0 mt-2"><strong><i class="fas fa-bed me-1"></i>Overnight:</strong> {{ day.overnight }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Includes & Excludes -->
+<section class="section">
+    <div class="container">
+        <div class="row">
+            {% if itinerary.includes %}
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>Includes</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            {% for item in itinerary.includes|split:"," %}
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>{{ item|trim }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if itinerary.excludes %}
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-times-circle me-2"></i>Excludes</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            {% for item in itinerary.excludes|split:"," %}
+                            <li class="mb-2"><i class="fas fa-times text-danger me-2"></i>{{ item|trim }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Gallery -->
+{% if itinerary.images.all %}
+<section class="section section-light" id="gallery">
+    <div class="container">
+        <div class="section-title">
+            <h2>Trip Gallery</h2>
+            <p>{{ itinerary.images.count }} photos</p>
+        </div>
+        <div class="gallery-grid">
+            {% for image in itinerary.images.all %}
+            <div class="gallery-item">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:itinerary.title }}" loading="lazy">
+                <div class="gallery-overlay">
+                    <span class="gallery-caption">{{ image.caption|default:itinerary.title }}{% if image.day_number %} - Day {{ image.day_number }}{% endif %}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Related Itineraries -->
+{% if related_itineraries %}
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>More Itineraries</h2>
+        </div>
+        <div class="row g-4">
+            {% for i in related_itineraries %}
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    {% if i.hero_image %}
+                    <img src="{{ i.hero_image.url }}" class="card-img-top" alt="{{ i.title }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <img src="{% static 'images/chainpur.jpg' %}" class="card-img-top" alt="{{ i.title }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <span class="badge bg-light text-dark mb-2">{{ i.get_region_display }}</span>
+                        <h5 class="card-title">{{ i.title }}</h5>
+                        <p class="card-text">{{ i.overview|truncatewords:15 }}</p>
+                        <a href="{% url 'Home:itinerary_detail' i.slug %}" class="btn btn-outline-primary">View</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    "name": "{{ itinerary.title }}",
+    "description": "{{ itinerary.overview }}",
+    "image": "{{ itinerary.hero_image.url|default:'' }}",
+    "itinerary": [
+        {% for day in itinerary.day_by_day %}
+        {
+            "@type": "TouristTripSegment",
+            "dayNumber": {{ day.day }},
+            "name": "{{ day.title }}",
+            "description": "{{ day.description }}",
+            "distance": "{{ day.distance_km|default:0 }} km",
+            "elevationGain": "{{ day.altitude_gain|default:0 }} m",
+            "overnightStay": "{{ day.overnight|default:'' }}"
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ],
+    "duration": "P{{ itinerary.duration_days }}D",
+    "offers": {
+        "@type": "Offer",
+        "price": "{{ itinerary.price_estimate|default:'' }}",
+        "priceCurrency": "NPR"
+    }
+}
+</script>
+{% endblock %}

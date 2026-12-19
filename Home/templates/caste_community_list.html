@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Caste Communities of Far West Nepal | Explore Bajhang{% endblock %}
+{% block meta_description %}Discover the rich cultural heritage of Far West Nepal's caste communities. Learn about Thakuri, Brahmin, Chhetri, Dalit and other communities of Bajhang, Doti, Achham, and Sudurpashchim Province.{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section" style="background-image: url('{% static 'images/bajhang.jpg' %}'); min-height: 50vh;">
+    <div class="hero-content">
+        <h1>Caste Communities of Far West Nepal</h1>
+        <p class="lead">Explore the diverse cultures, traditions, and histories of Sudurpashchim's communities</p>
+    </div>
+</section>
+
+<!-- Search & Filter -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <form method="get" class="row g-3 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="q" class="form-control" placeholder="Search communities..." value="{{ query }}">
+            </div>
+            <div class="col-md-4">
+                <select name="region" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Regions</option>
+                    {% for r in regions %}
+                    <option value="{{ r }}" {% if r == selected_region %}selected{% endif %}>{{ r }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-2"></i>Search</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Communities Grid -->
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>All Communities</h2>
+            <p>{{ communities.count }} caste and ethnic communities documented</p>
+        </div>
+        <div class="row g-4">
+            {% for community in communities %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 blog-card">
+                    <div class="position-relative">
+                        {% if community.hero_image %}
+                        <img src="{{ community.hero_image.url }}" class="card-img-top" alt="{{ community.name }}" loading="lazy">
+                        {% else %}
+                        <img src="{% static 'images/bajhang.jpg' %}" class="card-img-top" alt="{{ community.name }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        {% if community.is_featured %}
+                        <span class="business-badge">Featured</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ community.name }}</h5>
+                        <p class="card-text">{{ community.short_description|default:community.description|truncatewords:18 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-muted"><i class="fas fa-map-marker-alt me-1"></i>{{ community.region|default:'Far West Nepal' }}</span>
+                            <span class="small text-muted"><i class="fas fa-eye me-1"></i>{{ community.visit_count }} views</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top">
+                        <a href="{% url 'Home:caste_community_detail' community.slug %}" class="btn btn-primary w-100">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fas fa-users"></i></div>
+                    <h3>No Communities Found</h3>
+                    <p>We couldn't find any communities matching your search. Try different keywords or browse all communities.</p>
+                    <a href="{% url 'Home:caste_community_list' %}" class="btn btn-primary">Browse All Communities</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Explorer - Explore Bajhang</title>
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; }
+        .header { background: linear-gradient(135deg, #1B5E20 0%, #0D3B13 100%); color: white; padding: 50px 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 32px; font-weight: 700; }
+        .header .subtitle { margin: 15px 0 0; opacity: 0.9; font-size: 18px; }
+        .header .meta { margin: 20px 0 0; opacity: 0.7; font-size: 14px; }
+        .content { padding: 30px 20px; }
+        .section { margin-bottom: 35px; }
+        .section-title { font-size: 20px; font-weight: 700; color: #1B5E20; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 2px solid #1B5E20; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .card { background: #f8f9fa; border-radius: 12px; padding: 20px; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+        .card h3 { margin: 0 0 8px; font-size: 15px; color: #1B5E20; }
+        .card p { margin: 0 0 12px; font-size: 13px; color: #666; }
+        .card .meta { font-size: 12px; color: #888; margin-bottom: 10px; }
+        .btn { display: inline-block; background: #1B5E20; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600; text-align: center; }
+        .btn-secondary { background: #4FC3F7; color: #1a1a1a; }
+        .btn-full { display: block; width: 100%; margin-top: 20px; }
+        .itinerary-card { background: linear-gradient(135deg, #1B5E20 0%, #0D3B13 100%); color: white; border-radius: 12px; padding: 25px; margin: 15px 0; }
+        .itinerary-card h3 { margin: 0 0 10px; color: #FFD700; }
+        .itinerary-card .tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 15px 0; }
+        .itinerary-card .tag { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+        .footer { background: #1a1a1a; color: #888; padding: 40px 20px; text-align: center; font-size: 12px; }
+        .footer a { color: #4FC3F7; text-decoration: none; }
+        .social-links { margin: 20px 0; }
+        .social-links a { display: inline-block; margin: 0 10px; color: #888; font-size: 18px; }
+        .unsubscribe { margin-top: 25px; padding-top: 20px; border-top: 1px solid #333; }
+        @media (max-width: 600px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📅 Monthly Explorer</h1>
+            <p class="subtitle">{{ "now"|date:"F Y" }} Edition</p>
+            <p class="meta">Your comprehensive guide to Far West Nepal's hidden treasures</p>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <p style="font-size: 16px;">Namaste {{ subscriber_name }},</p>
+            
+            <p>Welcome to the <strong>{{ "now"|date:"F Y" }} edition of Monthly Explorer</strong> - your comprehensive roundup of everything happening in Far West Nepal. This month we're featuring new hidden gems, cultural festivals, and curated itineraries to inspire your next adventure.</p>
+
+            <!-- Monthly Blog Highlights -->
+            {% if monthly_blogs %}
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-blog"></i> This Month's Stories</h2>
+                <div class="grid-2">
+                    {% for blog in monthly_blogs %}
+                    <div class="card">
+                        {% if blog.featured_image %}
+                        <img src="{{ site_url }}{{ blog.featured_image.url }}" alt="{{ blog.title }}">
+                        {% endif %}
+                        <div class="meta">{{ blog.published_at|date:"M d" }} • {{ blog.reading_time }} min read</div>
+                        <h3>{{ blog.title }}</h3>
+                        <p>{{ blog.short_description|truncatewords:20 }}</p>
+                        <a href="{{ site_url }}/blog/{{ blog.slug }}/" class="btn" style="width: 100%;">Read More →</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{{ site_url }}/blog/" class="btn btn-secondary btn-full">View All Stories →</a>
+            </div>
+            {% endif %}
+
+            <!-- New Hidden Gems Discovered -->
+            {% if new_gems %}
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-gem"></i> Newly Discovered Gems</h2>
+                <div class="grid-2">
+                    {% for gem in new_gems %}
+                    <div class="card">
+                        {% if gem.hero_image %}
+                        <img src="{{ site_url }}{{ gem.hero_image.url }}" alt="{{ gem.name }}">
+                        {% endif %}
+                        <div class="meta">{{ gem.district }} • {{ gem.get_difficulty_display }}</div>
+                        <h3>{{ gem.name }}</h3>
+                        <p>{{ gem.short_description }}</p>
+                        <a href="{{ site_url }}/gem/{{ gem.slug }}/" class="btn" style="width: 100%;">Explore →</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{{ site_url }}/gems/" class="btn btn-secondary btn-full">Discover All Gems →</a>
+            </div>
+            {% endif %}
+
+            <!-- Featured Festivals This Month -->
+            {% if featured_festivals %}
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-calendar-alt"></i> This Month's Festivals</h2>
+                {% for festival in featured_festivals %}
+                <div class="card" style="display: flex; align-items: center; gap: 20px; padding: 20px;">
+                    <div style="background: #1B5E20; color: white; padding: 15px 20px; border-radius: 8px; text-align: center; min-width: 80px;">
+                        <div style="font-size: 24px; font-weight: 700;">{{ festival.start_day }}</div>
+                        <div style="font-size: 12px; text-transform: uppercase;">{{ festival.start_month|date:"M" }}</div>
+                    </div>
+                    <div style="flex: 1;">
+                        <h3 style="margin: 0 0 5px;">{{ festival.name }}</h3>
+                        <p style="margin: 0; font-size: 13px; color: #666;">{{ festival.location }} • {{ festival.get_festival_type_display }}</p>
+                        {% if festival.districts %}
+                        <p style="margin: 5px 0 0; font-size: 12px; color: #888;">{{ festival.districts|truncatechars:50 }}</p>
+                        {% endif %}
+                    </div>
+                    <a href="{{ site_url }}/festival/{{ festival.slug }}/" class="btn" style="margin-top: 10px;">Details →</a>
+                </div>
+                {% endfor %}
+                <a href="{{ site_url }}/festivals/" class="btn btn-secondary btn-full" style="margin-top: 15px;">View Full Festival Calendar →</a>
+            </div>
+            {% endif %}
+
+            <!-- Featured Itineraries -->
+            {% if all_itineraries %}
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-route"></i> Curated Journeys</h2>
+                {% for itinerary in all_itineraries %}
+                <div class="itinerary-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
+                        <div>
+                            <h3>{{ itinerary.title }}</h3>
+                            <p style="margin: 10px 0; opacity: 0.9;">{{ itinerary.overview|truncatewords:30 }}</p>
+                            <div class="tags">
+                                <span class="tag">{{ itinerary.duration_days }} Days</span>
+                                <span class="tag">{{ itinerary.get_difficulty_display }}</span>
+                                <span class="tag">{{ itinerary.get_region_display }}</span>
+                            </div>
+                        </div>
+                        {% if itinerary.price_estimate %}
+                        <div style="text-align: right;">
+                            <div style="font-size: 24px; font-weight: 700; color: #FFD700;">{{ itinerary.price_estimate }}</div>
+                            <div style="font-size: 12px; opacity: 0.7;">per person</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <a href="{{ site_url }}/itinerary/{{ itinerary.slug }}/" class="btn" style="background: #FFD700; color: #1a1a1a; margin-top: 15px; display: inline-block;">View Itinerary →</a>
+                </div>
+                {% endfor %}
+                <a href="{{ site_url }}/itineraries/" class="btn btn-secondary btn-full" style="margin-top: 15px;">Browse All Itineraries →</a>
+            </div>
+            {% endif %}
+
+            <!-- Community Spotlight -->
+            <div class="section" style="text-align: center; padding: 30px; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-radius: 12px;">
+                <h2 class="section-title" style="border-bottom: none; justify-content: center;"><i class="fas fa-users"></i> Community Spotlight</h2>
+                <p style="max-width: 400px; margin: 0 auto 20px;">Have you explored a hidden gem in Far West Nepal recently? Share your story and photos with our community!</p>
+                <a href="{{ site_url }}/submit-story/" class="btn">Share Your Story →</a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>Explore Bajhang</strong> | Discover the Hidden Beauty of Bajhang, Nepal</p>
+            
+            <div class="social-links">
+                <a href="https://www.facebook.com/letsexplorebajhang/"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/letsexplorebajhang/"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.youtube.com/@explorebajhang"><i class="fab fa-youtube"></i></a>
+                <a href="https://www.tiktok.com/@letsexplorebajhang"><i class="fab fa-tiktok"></i></a>
+            </div>
+
+            <p>Chainpur, Bajhang, Sudurpashchim Province, Nepal</p>
+            
+            <div class="unsubscribe">
+                <p>You're receiving this because you subscribed to Monthly Explorer.</p>
+                <p><a href="{{ unsubscribe_url }}?email={{ subscriber_email }}">Unsubscribe</a> | <a href="{{ site_url }}/newsletter/preferences/">Update Preferences</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

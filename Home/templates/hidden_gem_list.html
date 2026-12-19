@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Hidden Gems of Sudurpashchim (Far West Nepal) | Explore Bajhang{% endblock %}
+{% block meta_description %}Discover off-the-beaten-path destinations in Far West Nepal - secret lakes, hidden viewpoints, remote villages, ancient temples, and mountain passes across Bajhang, Doti, Achham, Baitadi, Dadeldhura, Darchula, Bajura, Kailali, and Kanchanpur.{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section" style="background-image: url('{% static 'images/surma9.jpg' %}'); min-height: 50vh;">
+    <div class="hero-content">
+        <h1>Hidden Gems of Sudurpashchim</h1>
+        <p class="lead">Off-the-beaten-path destinations waiting to be discovered</p>
+    </div>
+</section>
+
+<!-- Search & Filter -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <form method="get" class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <input type="text" name="q" class="form-control" placeholder="Search gems..." value="{{ query }}">
+            </div>
+            <div class="col-md-2">
+                <select name="type" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Types</option>
+                    {% for key, label in gem_types %}
+                    <option value="{{ key }}" {% if key == selected_type %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="district" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Districts</option>
+                    {% for d in districts %}
+                    <option value="{{ d }}" {% if d == selected_district %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="difficulty" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Difficulty</option>
+                    {% for key, label in difficulty_levels %}
+                    <option value="{{ key }}" {% if key == selected_difficulty %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-2"></i>Search</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Hidden Gems Grid -->
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>All Hidden Gems</h2>
+            <p>{{ gems.count }} secret destinations across Far West Nepal</p>
+        </div>
+        <div class="row g-4">
+            {% for gem in gems %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 blog-card">
+                    <div class="position-relative">
+                        {% if gem.hero_image %}
+                        <img src="{{ gem.hero_image.url }}" class="card-img-top" alt="{{ gem.name }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <img src="{% static 'images/bajhang.jpg' %}" class="card-img-top" alt="{{ gem.name }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        {% if gem.is_featured %}
+                        <span class="business-badge">Featured</span>
+                        {% endif %}
+                        <div class="position-absolute bottom-0 start-0 m-3">
+                            <span class="badge bg-warning text-dark px-2 py-1">{{ gem.get_difficulty_display }}</span>
+                        </div>
+                        <div class="position-absolute bottom-0 end-0 m-3">
+                            <span class="badge bg-info px-2 py-1">{{ gem.district }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <span class="badge bg-light text-dark mb-2">{{ gem.get_gem_type_display }}</span>
+                        <h5 class="card-title">{{ gem.name }}</h5>
+                        <p class="card-text">{{ gem.short_description|truncatewords:15 }}</p>
+                        {% if gem.altitude %}
+                        <div class="small text-muted mb-2"><i class="fas fa-mountain me-1"></i>{{ gem.altitude }}m altitude</div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent border-top">
+                        <a href="{% url 'Home:hidden_gem_detail' gem.slug %}" class="btn btn-primary w-100">Explore</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fas fa-gem"></i></div>
+                    <h3>No Hidden Gems Found</h3>
+                    <p>Try adjusting your filters or search terms.</p>
+                    <a href="{% url 'Home:hidden_gem_list' %}" class="btn btn-primary">Clear Filters</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

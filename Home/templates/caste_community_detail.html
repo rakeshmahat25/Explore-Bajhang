@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% load static %}
+{% load seo %}
+
+{% block title %}{{ community.name }} Community | Explore Bajhang{% endblock %}
+{% block meta_description %}{{ community.meta_description|default:community.short_description|default:community.description|truncatewords:30 }}{% endblock %}
+{% block meta_keywords %}{{ community.name }}, caste, community, far west nepal, bajhang, culture, tradition{% endblock %}
+
+{% block structured_data %}
+{% tourist_attraction_schema community %}
+{% breadcrumb_schema breadcrumbs=[{'name': 'Home', 'url': '/'}, {'name': 'Communities', 'url': '/communities/'}, {'name': community.name, 'url': community.get_absolute_url}] %}
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section" style="background-image: url('{{ community.hero_image.url|default:"{% static 'images/bajhang.jpg' %}" }}');">
+    <div class="hero-content">
+        <h1>{{ community.name }} Community</h1>
+        <p class="lead">{{ community.short_description|default:community.description|truncatewords:25 }}</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap mt-3">
+            <a href="#history" class="btn btn-primary">History</a>
+            <a href="#traditions" class="btn btn-outline-light">Traditions</a>
+        </div>
+    </div>
+</section>
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'Home:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'Home:caste_community_list' %}">Communities</a></li>
+            <li class="breadcrumb-item active">{{ community.name }}</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Description -->
+<section class="section" id="overview">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h2 class="mb-4">About the {{ community.name }} Community</h2>
+                <p class="lead">{{ community.description }}</p>
+
+                {% if community.history %}
+                <h3 class="mt-5" id="history">History & Origins</h3>
+                <p>{{ community.history }}</p>
+                {% endif %}
+
+                {% if community.traditions %}
+                <h3 class="mt-5" id="traditions">Traditions & Customs</h3>
+                <p>{{ community.traditions }}</p>
+                {% endif %}
+
+                {% if community.festivals %}
+                <h3 class="mt-5">Major Festivals</h3>
+                <p>{{ community.festivals }}</p>
+                {% endif %}
+
+                {% if community.main_occupations %}
+                <h3 class="mt-5">Traditional Occupations</h3>
+                <p>{{ community.main_occupations }}</p>
+                {% endif %}
+
+                {% if community.notable_people %}
+                <h3 class="mt-5">Notable People</h3>
+                <p>{{ community.notable_people }}</p>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card sticky-top" style="top: 100px;">
+                    <div class="card-body">
+                        <h4 class="mb-4"><i class="fas fa-info-circle text-primary me-2"></i>Quick Facts</h4>
+                        
+                        {% if community.region %}
+                        <div class="mb-3">
+                            <strong><i class="fas fa-map-marker-alt text-primary me-2"></i>Region:</strong>
+                            <p class="ms-4 mb-0">{{ community.region }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if community.population_estimate %}
+                        <div class="mb-3">
+                            <strong><i class="fas fa-users text-primary me-2"></i>Population:</strong>
+                            <p class="ms-4 mb-0">{{ community.population_estimate }}</p>
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <strong><i class="fas fa-eye text-primary me-2"></i>Views:</strong>
+                            <p class="ms-4 mb-0">{{ community.visit_count }} views</p>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button class="btn btn-primary"><i class="fas fa-share-alt me-2"></i>Share</button>
+                            <button class="btn btn-outline-primary"><i class="fas fa-bookmark me-2"></i>Save</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Affiliate Widget - Homestay for cultural immersion -->
+                {% load ads %}
+                {% affiliate_widget partner_type='homestay' limit=2 %}
+                
+                <!-- Affiliate Widget - Guide for cultural tours -->
+                {% affiliate_widget partner_type='guide' limit=1 %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery -->
+{% if community.images.all %}
+<section class="section section-light" id="gallery">
+    <div class="container">
+        <div class="section-title">
+            <h2>Gallery</h2>
+            <p>Explore {{ community.images.count }} photos of {{ community.name }} culture and traditions</p>
+        </div>
+        <div class="gallery-grid">
+            {% for image in community.images.all %}
+            <div class="gallery-item">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:community.name }}" loading="lazy">
+                <div class="gallery-overlay">
+                    <span class="gallery-caption">{{ image.caption|default:community.name }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Related Communities -->
+{% if related_communities %}
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Related Communities</h2>
+        </div>
+        <div class="row g-4">
+            {% for c in related_communities %}
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    {% if c.hero_image %}
+                    <img src="{{ c.hero_image.url }}" class="card-img-top" alt="{{ c.name }}" loading="lazy">
+                    {% else %}
+                    <img src="{% static 'images/bajhang.jpg' %}" class="card-img-top" alt="{{ c.name }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ c.name }}</h5>
+                        <p class="card-text">{{ c.short_description|default:c.description|truncatewords:15 }}</p>
+                        <a href="{% url 'Home:caste_community_detail' c.slug %}" class="btn btn-outline-primary">Learn More</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "EthnicGroup",
+    "name": "{{ community.name }}",
+    "description": "{{ community.short_description|default:community.description|truncatewords:30 }}",
+    "image": "{{ community.hero_image.url|default:'' }}",
+    "areaServed": "{{ community.region }}",
+    "populationSize": "{{ community.population_estimate|default:'' }}"
+}
+</script>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load static %}
+{% load seo %}
+
+{% block title %}{{ festival.name }} Festival | Explore Bajhang{% endblock %}
+{% block meta_description %}{{ festival.meta_description|default:festival.short_description|default:festival.description|truncatewords:30 }}{% endblock %}
+{% block meta_keywords %}{{ festival.name }}, festival, far west nepal, bajhang, culture, tradition, {{ festival.get_festival_type_display }}{% endblock %}
+
+{% block structured_data %}
+{% festival_schema festival %}
+{% breadcrumb_schema breadcrumbs=[{'name': 'Home', 'url': '/'}, {'name': 'Festivals', 'url': '/festivals/'}, {'name': festival.name, 'url': festival.get_absolute_url}] %}
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section" style="background-image: url('{{ festival.image.url|default:"{% static 'images/surma9.jpg' %}" }}');">
+    <div class="hero-content">
+        <h1>{{ festival.name }}</h1>
+        <p class="lead">{{ festival.short_description }}</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap mt-3">
+            <span class="badge bg-primary px-3 py-2">{{ festival.get_festival_type_display }}</span>
+            <span class="badge bg-warning text-dark px-3 py-2">{{ festival.start_month|stringformat:"02d" }}-{{ festival.start_day|stringformat:"02d" }}{% if festival.end_month %} to {{ festival.end_month|stringformat:"02d" }}-{{ festival.end_day|stringformat:"02d" }}{% endif %}</span>
+        </div>
+    </div>
+</section>
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'Home:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'Home:festival_list' %}">Festivals</a></li>
+            <li class="breadcrumb-item active">{{ festival.name }}</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Description -->
+<section class="section" id="overview">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h2 class="mb-4">About {{ festival.name }}</h2>
+                <p class="lead">{{ festival.description }}</p>
+
+                {% if festival.significance %}
+                <h3 class="mt-5">Significance</h3>
+                <p>{{ festival.significance }}</p>
+                {% endif %}
+
+                {% if festival.rituals %}
+                <h3 class="mt-5">Key Rituals & Practices</h3>
+                <p>{{ festival.rituals }}</p>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card sticky-top" style="top: 100px;">
+                    <div class="card-body">
+                        <h4 class="mb-4"><i class="fas fa-info-circle text-primary me-2"></i>Festival Details</h4>
+                        
+                        <div class="mb-3">
+                            <strong><i class="fas fa-calendar text-primary me-2"></i>Date:</strong>
+                            <p class="ms-4 mb-0">{{ festival.start_month|stringformat:"02d" }}-{{ festival.start_day|stringformat:"02d" }}{% if festival.end_month %} to {{ festival.end_month|stringformat:"02d" }}-{{ festival.end_day|stringformat:"02d" }}{% endif %}</p>
+                        </div>
+                        
+                        {% if festival.festival_type %}
+                        <div class="mb-3">
+                            <strong><i class="fas fa-tag text-primary me-2"></i>Type:</strong>
+                            <p class="ms-4 mb-0">{{ festival.get_festival_type_display }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if festival.location %}
+                        <div class="mb-3">
+                            <strong><i class="fas fa-map-marker-alt text-primary me-2"></i>Location:</strong>
+                            <p class="ms-4 mb-0">{{ festival.location }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if festival.districts %}
+                        <div class="mb-3">
+                            <strong><i class="fas fa-map text-primary me-2"></i>Districts:</strong>
+                            <p class="ms-4 mb-0">{{ festival.districts }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <strong><i class="fas fa-sync text-primary me-2"></i>Recurring:</strong>
+                            <p class="ms-4 mb-0">{% if festival.is_recurring %}Yes (Annual){% else %}One-time{% endif %}</p>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button class="btn btn-primary"><i class="fas fa-share-alt me-2"></i>Share</button>
+                            <button class="btn btn-outline-primary"><i class="fas fa-calendar-plus me-2"></i>Add to Calendar</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Affiliate Widget - Transport -->
+                {% load ads %}
+                {% affiliate_widget partner_type='transport' limit=2 %}
+                
+                <!-- Affiliate Widget - Homestay -->
+                {% affiliate_widget partner_type='homestay' limit=1 %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery -->
+{% if festival.images.all %}
+<section class="section section-light" id="gallery">
+    <div class="container">
+        <div class="section-title">
+            <h2>Gallery</h2>
+            <p>{{ festival.images.count }} photos of the celebration</p>
+        </div>
+        <div class="gallery-grid">
+            {% for image in festival.images.all %}
+            <div class="gallery-item">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:festival.name }}" loading="lazy">
+                <div class="gallery-overlay">
+                    <span class="gallery-caption">{{ image.caption|default:festival.name }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Related Festivals -->
+{% if related_festivals %}
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Related Festivals</h2>
+        </div>
+        <div class="row g-4">
+            {% for f in related_festivals %}
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    {% if f.image %}
+                    <img src="{{ f.image.url }}" class="card-img-top" alt="{{ f.name }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <img src="{% static 'images/surma9.jpg' %}" class="card-img-top" alt="{{ f.name }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <span class="badge bg-light text-dark mb-2">{{ f.get_festival_type_display }}</span>
+                        <h5 class="card-title">{{ f.name }}</h5>
+                        <p class="card-text">{{ f.short_description|truncatewords:15 }}</p>
+                        <a href="{% url 'Home:festival_detail' f.slug %}" class="btn btn-outline-primary">View</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Structured Data -->
+<script type="application/ld+json>
+{
+    "@context": "https://schema.org",
+    "@type": "Festival",
+    "name": "{{ festival.name }}",
+    "description": "{{ festival.short_description }}",
+    "image": "{{ festival.image.url|default:'' }}",
+    "startDate": "{{ festival.start_month|stringformat:'02d' }}-{{ festival.start_day|stringformat:'02d' }}",
+    "endDate": "{{ festival.end_month|stringformat:'02d' }}-{{ festival.end_day|stringformat:'02d' }}",
+    "location": {
+        "@type": "Place",
+        "name": "{{ festival.location }}",
+        "address": "{{ festival.districts }}"
+    },
+    "eventStatus": "{% if festival.is_recurring %}Scheduled{% else %}Cancelled{% endif %}"
+}
+</script>
+{% endblock %}

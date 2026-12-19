@@ -116,3 +116,36 @@ if FORCE_HTTPS:
 # knows the request is HTTPS (otherwise redirects/secure cookies misfire).
 if BEHIND_PROXY:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# ─── CACHING CONFIGURATION ───
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'explore-bajhang-cache',
+        'TIMEOUT': 300,  # 5 minutes default
+        'OPTIONS': {
+            'MAX_ENTRIES': 1000,
+        }
+    }
+}
+
+# Cache middleware (add to MIDDLEWARE if using)
+# 'django.middleware.cache.UpdateCacheMiddleware',  # Must be first
+# 'django.middleware.cache.FetchFromCacheMiddleware',  # Must be last
+
+# Template fragment cache timeout (in seconds)
+TEMPLATE_FRAGMENT_CACHE_TIMEOUT = 600  # 10 minutes
+
+# ─── PERFORMANCE OPTIMIZATIONS ───
+# Database connection pooling
+DATABASES['default']['CONN_MAX_AGE'] = 60
+
+# Static file compression already enabled via WhiteNoise
+# WHITENOISE_MAX_AGE = 31536000  # 1 year
+# STORAGES['staticfiles']['BACKEND'] = 'whitenoise.storage.CompressedStaticFilesStorage'
+
+# ─── SEO SETTINGS ───
+# Robots.txt
+ROBOTS_SITEMAP_URLS = [
+    'https://letsexplorebajhang.onrender.com/sitemap.xml',
+]

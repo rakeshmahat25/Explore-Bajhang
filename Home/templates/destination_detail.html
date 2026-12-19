@@ -1,9 +1,16 @@
 {% extends "base.html" %}
 {% load static %}
+{% load cache %}
+{% load seo %}
 
 {% block title %}{{ destination.title }} | Explore Bajhang{% endblock %}
 {% block meta_description %}{{ destination.meta_description|default:destination.short_description }}{% endblock %}
 {% block meta_keywords %}{{ destination.title }}, bajhang, nepal, travel{% endblock %}
+
+{% block structured_data %}
+{% tourist_attraction_schema destination %}
+{% breadcrumb_schema breadcrumbs=[{'name': 'Home', 'url': '/'}, {'name': 'Destinations', 'url': '/destinations/'}, {'name': destination.title, 'url': destination.get_absolute_url}] %}
+{% endblock %}
 
 {% block content %}
 <!-- Hero -->
@@ -86,13 +93,24 @@
                         </div>
                     </div>
                 </div>
+                
+                <!-- Affiliate Widget - Booking Partners -->
+                {% load ads %}
+                {% affiliate_widget partner_type='booking' limit=2 %}
+                
+                <!-- Affiliate Widget - Insurance -->
+                {% affiliate_widget partner_type='insurance' limit=1 %}
             </div>
         </div>
     </div>
 </section>
 
+<!-- In-Content Ad -->
+{% include 'partials/in_content_ad.html' %}
+
 <!-- Gallery -->
 {% if destination.images.all %}
+{% cache 600 destination_gallery destination.id destination.updated_at.timestamp %}
 <section class="section section-light" id="gallery">
     <div class="container">
         <div class="section-title">
@@ -111,6 +129,7 @@
         </div>
     </div>
 </section>
+{% endcache %}
 {% endif %}
 
 <!-- FAQs -->
@@ -209,6 +228,7 @@
 
 <!-- Related Destinations -->
 {% if related_destinations %}
+{% cache 600 destination_related destination.id %}
 <section class="section">
     <div class="container">
         <div class="section-title">
@@ -230,6 +250,7 @@
         </div>
     </div>
 </section>
+{% endcache %}
 {% endif %}
 
 <!-- Structured Data -->

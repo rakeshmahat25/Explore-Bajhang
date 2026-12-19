@@ -750,3 +750,304 @@ class Rating(models.Model):
 
     def __str__(self):
         return f"{self.content_type} #{self.content_id} - {self.rating}/5"
+
+
+# ─── PHASE 1: NEW CONTENT MODELS FOR SEO CLUSTERS ───
+
+class CasteCommunity(BaseModel):
+    name = models.CharField(max_length=100)
+    slug = models.SlugField(unique=True, blank=True)
+    description = models.TextField()
+    history = models.TextField(blank=True, help_text="Historical background and origins")
+    traditions = models.TextField(blank=True, help_text="Customs, rituals, and traditions")
+    population_estimate = models.CharField(max_length=100, blank=True, help_text="e.g., ~50,000 in Far West")
+    main_occupations = models.TextField(blank=True, help_text="Traditional and modern occupations")
+    festivals = models.TextField(blank=True, help_text="Major festivals celebrated")
+    notable_people = models.TextField(blank=True, help_text="Famous people from this community")
+    region = models.CharField(max_length=200, blank=True, help_text="Districts/areas: Bajhang, Doti, Achham, etc.")
+    hero_image = models.ImageField(upload_to='caste/hero/', blank=True)
+    thumbnail_image = models.ImageField(upload_to='caste/thumbnails/', blank=True)
+    is_featured = models.BooleanField(default=False)
+    meta_title = models.CharField(max_length=60, blank=True)
+    meta_description = models.CharField(max_length=160, blank=True)
+    visit_count = models.IntegerField(default=0)
+
+    class Meta:
+        verbose_name_plural = "Caste Communities"
+        ordering = ['-is_featured', 'sort_order', 'name']
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        if not self.thumbnail_image and self.hero_image:
+            self.thumbnail_image = self.hero_image
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
+
+
+class CasteCommunityImage(models.Model):
+    community = models.ForeignKey(CasteCommunity, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='caste/gallery/')
+    alt_text = models.CharField(max_length=200, blank=True)
+    caption = models.CharField(max_length=300, blank=True)
+    sort_order = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['sort_order']
+
+    def __str__(self):
+        return f"{self.community.name} - Image {self.id}"
+
+
+class Festival(BaseModel):
+    FESTIVAL_TYPES = [
+        ('religious', 'Religious'),
+        ('cultural', 'Cultural'),
+        ('agricultural', 'Agricultural'),
+        ('national', 'National/Historical'),
+    ]
+
+    name = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True, blank=True)
+    festival_type = models.CharField(max_length=20, choices=FESTIVAL_TYPES)
+    description = models.TextField()
+    short_description = models.CharField(max_length=300)
+    significance = models.TextField(blank=True, help_text="Why this festival matters")
+    rituals = models.TextField(blank=True, help_text="Key rituals and practices")
+    start_month = models.IntegerField(help_text="Month (1-12)", validators=[MinValueValidator(1), MaxValueValidator(12)])
+    start_day = models.IntegerField(help_text="Day of month", validators=[MinValueValidator(1), MaxValueValidator(31)])
+    end_month = models.IntegerField(null=True, blank=True, help_text="End month (if multi-day)", validators=[MinValueValidator(1), MaxValueValidator(12)])
+    end_day = models.IntegerField(null=True, blank=True, help_text="End day (if multi-day)", validators=[MinValueValidator(1), MaxValueValidator(31)])
+    location = models.CharField(max_length=200, help_text="Specific temple, village, or region")
+    districts = models.CharField(max_length=300, blank=True, help_text="Comma-separated: Bajhang, Doti, Achham, etc.")
+    image = models.ImageField(upload_to='festivals/')
+    is_recurring = models.BooleanField(default=True, help_text="Annual recurring festival")
+    is_featured = models.BooleanField(default=False)
+    meta_title = models.CharField(max_length=60, blank=True)
+    meta_description = models.CharField(max_length=160, blank=True)
+
+    class Meta:
+        ordering = ['start_month', 'start_day', 'name']
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name} ({self.get_festival_type_display()})"
+
+
+class FestivalImage(models.Model):
+    festival = models.ForeignKey(Festival, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='festivals/gallery/')
+    alt_text = models.CharField(max_length=200, blank=True)
+    caption = models.CharField(max_length=300, blank=True)
+    sort_order = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['sort_order']
+
+    def __str__(self):
+        return f"{self.festival.name} - Image {self.id}"
+
+
+class HiddenGem(BaseModel):
+    GEM_TYPES = [
+        ('lake', 'Lake / Sarovar'),
+        ('viewpoint', 'Viewpoint / Peak'),
+        ('village', 'Hidden Village'),
+        ('temple', 'Temple / Shrine'),
+        ('cave', 'Cave / Cavern'),
+        ('waterfall', 'Waterfall'),
+        ('meadow', 'Meadow / Pasture'),
+        ('pass', 'Mountain Pass'),
+        ('hot_spring', 'Hot Spring'),
+        ('river', 'River Section'),
+    ]
+
+    DIFFICULTY_LEVELS = [
+        ('easy', 'Easy - Road Access'),
+        ('moderate', 'Moderate - Short Hike'),
+        ('hard', 'Hard - Day Trek'),
+        ('expert', 'Expert - Multi-day Trek'),
+    ]
+
+    name = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True, blank=True)
+    gem_type = models.CharField(max_length=20, choices=GEM_TYPES)
+    district = models.CharField(max_length=100, help_text="District: Bajhang, Doti, Achham, Baitadi, Dadeldhura, Darchula, Bajura, Kailali, Kanchanpur")
+    municipality = models.CharField(max_length=100, blank=True, help_text="Rural Municipality or Municipality")
+    ward = models.CharField(max_length=50, blank=True, help_text="Ward number")
+    short_description = models.CharField(max_length=300)
+    description = models.TextField()
+    history_significance = models.TextField(blank=True, help_text="Historical or cultural significance")
+    how_to_reach = models.TextField(help_text="Detailed directions from nearest town/roadhead")
+    best_time = models.CharField(max_length=100, help_text="e.g., March-May, Sep-Nov")
+    difficulty = models.CharField(max_length=20, choices=DIFFICULTY_LEVELS)
+    altitude = models.IntegerField(null=True, blank=True, help_text="Altitude in meters")
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    hero_image = models.ImageField(upload_to='gems/hero/')
+    thumbnail_image = models.ImageField(upload_to='gems/thumbnails/', blank=True)
+    nearest_town = models.CharField(max_length=100, blank=True, help_text="Nearest town with facilities")
+    accommodation_info = models.TextField(blank=True, help_text="Homestays, camping, nearby hotels")
+    permits_required = models.TextField(blank=True, help_text="Any permits needed")
+    is_featured = models.BooleanField(default=False)
+    is_hidden = models.BooleanField(default=True, help_text="Truly off-the-beaten-path")
+    meta_title = models.CharField(max_length=60, blank=True)
+    meta_description = models.CharField(max_length=160, blank=True)
+    visit_count = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['-is_featured', 'sort_order', 'district', 'name']
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        if not self.thumbnail_image and self.hero_image:
+            self.thumbnail_image = self.hero_image
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name} ({self.district})"
+
+
+class HiddenGemImage(models.Model):
+    gem = models.ForeignKey(HiddenGem, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='gems/gallery/')
+    alt_text = models.CharField(max_length=200, blank=True)
+    caption = models.CharField(max_length=300, blank=True)
+    sort_order = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['sort_order']
+
+    def __str__(self):
+        return f"{self.gem.name} - Image {self.id}"
+
+
+class Itinerary(BaseModel):
+    DIFFICULTY_LEVELS = [
+        ('easy', 'Easy - Suitable for All'),
+        ('moderate', 'Moderate - Some Fitness Required'),
+        ('hard', 'Hard - Good Fitness Required'),
+        ('expert', 'Expert - High Fitness & Experience'),
+    ]
+
+    REGIONS = [
+        ('bajhang', 'Bajhang District'),
+        ('saipal', 'Saipal Region'),
+        ('api', 'Api Region'),
+        ('khaptad', 'Khaptad Region'),
+        ('ramaroshan', 'Ramaroshan Region'),
+        ('farwest', 'Far West Nepal (Multi-district)'),
+        ('sudurpashchim', 'Sudurpashchim Province'),
+    ]
+
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True, blank=True)
+    duration_days = models.IntegerField(help_text="Number of days")
+    region = models.CharField(max_length=20, choices=REGIONS)
+    difficulty = models.CharField(max_length=20, choices=DIFFICULTY_LEVELS)
+    best_season = models.CharField(max_length=100, help_text="e.g., March-May, Sep-Nov")
+    overview = models.TextField(help_text="Brief summary of the itinerary")
+    day_by_day = models.JSONField(help_text="Array of day objects: [{day: 1, title: '...', description: '...', distance_km: 10, altitude_gain: 500, overnight: '...'}]")
+    includes = models.TextField(blank=True, help_text="Comma-separated: accommodation, meals, guide, permits, transport")
+    excludes = models.TextField(blank=True, help_text="Comma-separated: personal expenses, insurance, tips, etc.")
+    price_estimate = models.CharField(max_length=100, blank=True, help_text="e.g., NPR 25,000-35,000 per person")
+    hero_image = models.ImageField(upload_to='itineraries/hero/')
+    thumbnail_image = models.ImageField(upload_to='itineraries/thumbnails/', blank=True)
+    is_featured = models.BooleanField(default=False)
+    meta_title = models.CharField(max_length=60, blank=True)
+    meta_description = models.CharField(max_length=160, blank=True)
+
+    class Meta:
+        ordering = ['-is_featured', 'sort_order', 'duration_days', 'title']
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        if not self.thumbnail_image and self.hero_image:
+            self.thumbnail_image = self.hero_image
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.title} ({self.duration_days} days)"
+
+
+class ItineraryImage(models.Model):
+    itinerary = models.ForeignKey(Itinerary, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='itineraries/gallery/')
+    alt_text = models.CharField(max_length=200, blank=True)
+    caption = models.CharField(max_length=300, blank=True)
+    day_number = models.IntegerField(null=True, blank=True, help_text="Which day this image represents")
+    sort_order = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['sort_order']
+
+    def __str__(self):
+        return f"{self.itinerary.title} - Image {self.id}"
+
+
+class AffiliatePartner(BaseModel):
+    PARTNER_TYPES = [
+        ('booking', 'Booking Platform (Hotels/Flights)'),
+        ('gear', 'Outdoor Gear & Equipment'),
+        ('insurance', 'Travel Insurance'),
+        ('guide', 'Guide & Porter Service'),
+        ('homestay', 'Homestay Network'),
+        ('transport', 'Transport Service'),
+        ('permit', 'Permit Agency'),
+        ('other', 'Other'),
+    ]
+
+    name = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True, blank=True)
+    partner_type = models.CharField(max_length=20, choices=PARTNER_TYPES)
+    affiliate_url = models.URLField(help_text="Full affiliate tracking URL")
+    logo = models.ImageField(upload_to='partners/logos/', blank=True)
+    description = models.TextField(blank=True)
+    commission_rate = models.CharField(max_length=50, blank=True, help_text="e.g., 5% per booking, $10 per signup")
+    cookie_duration = models.CharField(max_length=50, blank=True, help_text="e.g., 30 days")
+    is_active = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
+    sort_order = models.IntegerField(default=0)
+    meta_title = models.CharField(max_length=60, blank=True)
+    meta_description = models.CharField(max_length=160, blank=True)
+
+    class Meta:
+        ordering = ['-is_featured', 'sort_order', 'name']
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name} ({self.get_partner_type_display()})"
+
+    @property
+    def partner_type_icon(self):
+        """Return Font Awesome icon class for partner type."""
+        icons = {
+            'booking': 'hotel',
+            'gear': 'hiking',
+            'insurance': 'shield-alt',
+            'guide': 'user-tie',
+            'homestay': 'home',
+            'transport': 'bus',
+            'permit': 'file-alt',
+            'other': 'link',
+        }
+        return icons.get(self.partner_type, 'link')
+
+
+# ─── USER ACCOUNT MODELS (Phase 5) ───
+from .models_user import (
+    User, UserAddress, TravelPreference, UserBookmark, UserVisit,
+    UserWishlist, UserNotification, UserFollow, UserReview, ReviewHelpfulness
+)

@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% load static %}
+{% load seo %}
+
+{% block title %}{{ gem.name }} - Hidden Gem | Explore Bajhang{% endblock %}
+{% block meta_description %}{{ gem.meta_description|default:gem.short_description|default:gem.description|truncatewords:30 }}{% endblock %}
+{% block meta_keywords %}{{ gem.name }}, {{ gem.get_gem_type_display }}, {{ gem.district }}, far west nepal, hidden gem, trekking, offbeat{% endblock %}
+
+{% block structured_data %}
+{% tourist_attraction_schema gem %}
+{% breadcrumb_schema breadcrumbs=[{'name': 'Home', 'url': '/'}, {'name': 'Hidden Gems', 'url': '/gems/'}, {'name': gem.name, 'url': gem.get_absolute_url}] %}
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section" style="background-image: url('{{ gem.hero_image.url|default:"{% static 'images/bajhang.jpg' %}" }}');">
+    <div class="hero-content">
+        <h1>{{ gem.name }}</h1>
+        <p class="lead">{{ gem.short_description }}</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap mt-3">
+            <span class="badge bg-warning text-dark px-3 py-2">{{ gem.get_difficulty_display }}</span>
+            <span class="badge bg-info px-3 py-2">{{ gem.get_gem_type_display }}</span>
+            <span class="badge bg-secondary px-3 py-2">{{ gem.district }} District</span>
+        </div>
+    </div>
+</section>
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'Home:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'Home:hidden_gem_list' %}">Hidden Gems</a></li>
+            <li class="breadcrumb-item active">{{ gem.name }}</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Description -->
+<section class="section" id="overview">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h2 class="mb-4">About {{ gem.name }}</h2>
+                <p class="lead">{{ gem.description }}</p>
+
+                {% if gem.history_significance %}
+                <h3 class="mt-5">History & Significance</h3>
+                <p>{{ gem.history_significance }}</p>
+                {% endif %}
+
+                <h3 class="mt-5">How to Reach</h3>
+                <p>{{ gem.how_to_reach }}</p>
+
+                {% if gem.accommodation_info %}
+                <h3 class="mt-5">Accommodation & Facilities</h3>
+                <p>{{ gem.accommodation_info }}</p>
+                {% endif %}
+
+                {% if gem.permits_required %}
+                <h3 class="mt-5">Permits Required</h3>
+                <p>{{ gem.permits_required }}</p>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card sticky-top" style="top: 100px;">
+                    <div class="card-body">
+                        <h4 class="mb-4"><i class="fas fa-info-circle text-primary me-2"></i>Quick Facts</h4>
+                        
+                        <div class="mb-3">
+                            <strong><i class="fas fa-gem text-primary me-2"></i>Type:</strong>
+                            <p class="ms-4 mb-0">{{ gem.get_gem_type_display }}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong><i class="fas fa-map-marker-alt text-primary me-2"></i>District:</strong>
+                            <p class="ms-4 mb-0">{{ gem.district }}</p>
+                        </div>
+                        
+                        {% if gem.municipality %}
+                        <div class="mb-3">
+                            <strong><i class="fas fa-building text-primary me-2"></i>Municipality:</strong>
+                            <p class="ms-4 mb-0">{{ gem.municipality }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if gem.ward %}
+                        <div class="mb-3">
+                            <strong><i class="fas fa-hashtag text-primary me-2"></i>Ward:</strong>
+                            <p class="ms-4 mb-0">{{ gem.ward }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if gem.altitude %}
+                        <div class="mb-3">
+                            <strong><i class="fas fa-mountain text-primary me-2"></i>Altitude:</strong>
+                            <p class="ms-4 mb-0">{{ gem.altitude }} meters</p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <strong><i class="fas fa-signal text-primary me-2"></i>Difficulty:</strong>
+                            <p class="ms-4 mb-0">{{ gem.get_difficulty_display }}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong><i class="fas fa-calendar text-primary me-2"></i>Best Time:</strong>
+                            <p class="ms-4 mb-0">{{ gem.best_time }}</p>
+                        </div>
+                        
+                        {% if gem.nearest_town %}
+                        <div class="mb-3">
+                            <strong><i class="fas fa-city text-primary me-2"></i>Nearest Town:</strong>
+                            <p class="ms-4 mb-0">{{ gem.nearest_town }}</p>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button class="btn btn-primary"><i class="fas fa-share-alt me-2"></i>Share</button>
+                            <button class="btn btn-outline-primary"><i class="fas fa-bookmark me-2"></i>Save</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Affiliate Widget - Guide Services -->
+                {% load ads %}
+                {% affiliate_widget partner_type='guide' limit=2 %}
+                
+                <!-- Affiliate Widget - Gear -->
+                {% affiliate_widget partner_type='gear' limit=1 %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery -->
+{% if gem.images.all %}
+<section class="section section-light" id="gallery">
+    <div class="container">
+        <div class="section-title">
+            <h2>Gallery</h2>
+            <p>{{ gem.images.count }} photos</p>
+        </div>
+        <div class="gallery-grid">
+            {% for image in gem.images.all %}
+            <div class="gallery-item">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:gem.name }}" loading="lazy">
+                <div class="gallery-overlay">
+                    <span class="gallery-caption">{{ image.caption|default:gem.name }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Location Map -->
+{% if gem.latitude and gem.longitude %}
+<section class="section">
+    <div class="container">
+        <h2 class="mb-4">Location Map</h2>
+        <div class="ratio ratio-16x9 rounded-lg overflow-hidden shadow-sm">
+            <iframe src="https://www.openstreetmap.org/export/embed.html?bbox={{ gem.longitude|floatformat:6|add:"-0.15" }},{{ gem.latitude|floatformat:6|add:"-0.08" }},{{ gem.longitude|floatformat:6|add:"0.15" }},{{ gem.latitude|floatformat:6|add:"0.08" }}&layer=mapnik&marker={{ gem.latitude|floatformat:6 }},{{ gem.longitude|floatformat:6 }}" 
+                title="Map of {{ gem.name }}" loading="lazy" style="border: 0;" allowfullscreen></iframe>
+        </div>
+        <p class="small text-muted mt-2"><i class="fas fa-map-marker-alt me-1"></i>{{ gem.name }} ({{ gem.latitude }}, {{ gem.longitude }}) &middot; Map data &copy; OpenStreetMap contributors</p>
+    </div>
+</section>
+{% endif %}
+
+<!-- Related Gems -->
+{% if related_gems %}
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Nearby Hidden Gems</h2>
+        </div>
+        <div class="row g-4">
+            {% for g in related_gems %}
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    {% if g.hero_image %}
+                    <img src="{{ g.hero_image.url }}" class="card-img-top" alt="{{ g.name }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <img src="{% static 'images/bajhang.jpg' %}" class="card-img-top" alt="{{ g.name }}" loading="lazy" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <span class="badge bg-light text-dark mb-2">{{ g.get_gem_type_display }}</span>
+                        <h5 class="card-title">{{ g.name }}</h5>
+                        <p class="card-text">{{ g.short_description|truncatewords:15 }}</p>
+                        <a href="{% url 'Home:hidden_gem_detail' g.slug %}" class="btn btn-outline-primary">Explore</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TouristAttraction",
+    "name": "{{ gem.name }}",
+    "description": "{{ gem.short_description }}",
+    "image": "{{ gem.hero_image.url|default:'' }}",
+    "address": "{{ gem.district }}, Far West Nepal",
+    "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": "{{ gem.latitude|default:'' }}",
+        "longitude": "{{ gem.longitude|default:'' }}"
+    },
+    "touristType": "{{ gem.get_gem_type_display }}",
+    "description": "{{ gem.description|truncatewords:50 }}"
+}
+</script>
+{% endblock %}

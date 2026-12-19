@@ -305,6 +305,11 @@ def search(request):
         'stories': [],
         'adventures': [],
         'businesses': [],
+        # Phase 1: New content clusters
+        'communities': [],
+        'festivals': [],
+        'gems': [],
+        'itineraries': [],
     }
 
     if query:
@@ -326,6 +331,20 @@ def search(request):
         results['businesses'] = Business.objects.filter(
             is_active=True
         ).filter(Q(title__icontains=query) | Q(description__icontains=query))[:5]
+        
+        # Phase 1: New content clusters
+        results['communities'] = CasteCommunity.objects.filter(
+            is_active=True
+        ).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(region__icontains=query) | Q(history__icontains=query))[:5]
+        results['festivals'] = Festival.objects.filter(
+            is_active=True
+        ).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(location__icontains=query) | Q(districts__icontains=query))[:5]
+        results['gems'] = HiddenGem.objects.filter(
+            is_active=True
+        ).filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(district__icontains=query) | Q(how_to_reach__icontains=query))[:5]
+        results['itineraries'] = Itinerary.objects.filter(
+            is_active=True
+        ).filter(Q(title__icontains=query) | Q(overview__icontains=query))[:5]
 
     context = {'query': query, 'results': results}
     return render(request, 'search.html', context)
@@ -547,6 +566,12 @@ def home(request):
     stories = CommunityStory.objects.filter(is_active=True, status='approved')[:3]
     packages = TravelPackage.objects.filter(is_active=True, is_featured=True)[:3]
     monthly_theme = MonthlyTheme.objects.filter(is_active=True).first()
+    
+    # ─── PHASE 1: NEW CONTENT FOR HOMEPAGE ───
+    hidden_gems = HiddenGem.objects.filter(is_active=True, is_featured=True)[:4]
+    communities = CasteCommunity.objects.filter(is_active=True, is_featured=True)[:3]
+    festivals = Festival.objects.filter(is_active=True, is_featured=True)[:3]
+    itineraries = Itinerary.objects.filter(is_active=True, is_featured=True)[:3]
 
     context = {
         'destinations': destinations,
@@ -561,6 +586,10 @@ def home(request):
         'stories': stories,
         'packages': packages,
         'monthly_theme': monthly_theme,
+        'hidden_gems': hidden_gems,
+        'communities': communities,
+        'festivals': festivals,
+        'itineraries': itineraries,
         'contact_form': ContactForm(),
         'newsletter_form': NewsletterForm(),
     }
@@ -635,3 +664,153 @@ def rate_destination(request, slug):
         Rating.objects.create(content_type='destination', content_id=destination.id, user_name=user_name or 'Anonymous', rating=value)
         messages.success(request, 'Thank you for rating this destination!')
     return redirect('Home:destination_detail', slug=destination.slug)
+
+
+# ─── PHASE 1: NEW VIEWS FOR SEO CONTENT CLUSTERS ───
+
+def caste_community_list(request):
+    communities = CasteCommunity.objects.filter(is_active=True)
+    query = request.GET.get('q')
+    region = request.GET.get('region')
+    if query:
+        communities = communities.filter(
+            Q(name__icontains=query) | Q(description__icontains=query) | Q(region__icontains=query) | Q(history__icontains=query)
+        )
+    if region:
+        communities = communities.filter(region__icontains=region)
+    context = {
+        'communities': communities,
+        'regions': CasteCommunity.objects.filter(is_active=True).values_list('region', flat=True).distinct(),
+        'query': query,
+        'selected_region': region,
+    }
+    return render(request, 'caste_community_list.html', context)
+
+
+def caste_community_detail(request, slug):
+    community = get_object_or_404(CasteCommunity, slug=slug, is_active=True)
+    community.visit_count += 1
+    community.save(update_fields=['visit_count'])
+    related = CasteCommunity.objects.filter(is_active=True).exclude(id=community.id)[:3]
+    context = {
+        'community': community,
+        'related_communities': related,
+    }
+    return render(request, 'caste_community_detail.html', context)
+
+
+def festival_list(request):
+    festivals = Festival.objects.filter(is_active=True)
+    ftype = request.GET.get('type')
+    district = request.GET.get('district')
+    if ftype:
+        festivals = festivals.filter(festival_type=ftype)
+    if district:
+        festivals = festivals.filter(districts__icontains=district)
+    
+    # Sort by month/day
+    festivals = festivals.order_by('start_month', 'start_day')
+    
+    context = {
+        'festivals': festivals,
+        'festival_types': Festival.FESTIVAL_TYPES,
+        'selected_type': ftype,
+        'selected_district': district,
+    }
+    return render(request, 'festival_list.html', context)
+
+
+def festival_detail(request, slug):
+    festival = get_object_or_404(Festival, slug=slug, is_active=True)
+    related = Festival.objects.filter(is_active=True, festival_type=festival.festival_type).exclude(id=festival.id)[:3]
+    context = {
+        'festival': festival,
+        'related_festivals': related,
+    }
+    return render(request, 'festival_detail.html', context)
+
+
+def hidden_gem_list(request):
+    gems = HiddenGem.objects.filter(is_active=True)
+    gem_type = request.GET.get('type')
+    district = request.GET.get('district')
+    difficulty = request.GET.get('difficulty')
+    query = request.GET.get('q')
+    
+    if gem_type:
+        gems = gems.filter(gem_type=gem_type)
+    if district:
+        gems = gems.filter(district__icontains=district)
+    if difficulty:
+        gems = gems.filter(difficulty=difficulty)
+    if query:
+        gems = gems.filter(
+            Q(name__icontains=query) | Q(description__icontains=query) | Q(district__icontains=query) | Q(how_to_reach__icontains=query)
+        )
+    
+    # Get distinct districts for filter dropdown
+    districts = HiddenGem.objects.filter(is_active=True).values_list('district', flat=True).distinct()
+    
+    context = {
+        'gems': gems,
+        'gem_types': HiddenGem.GEM_TYPES,
+        'difficulty_levels': HiddenGem.DIFFICULTY_LEVELS,
+        'districts': districts,
+        'selected_type': gem_type,
+        'selected_district': district,
+        'selected_difficulty': difficulty,
+        'query': query,
+    }
+    return render(request, 'hidden_gem_list.html', context)
+
+
+def hidden_gem_detail(request, slug):
+    gem = get_object_or_404(HiddenGem, slug=slug, is_active=True)
+    gem.visit_count += 1
+    gem.save(update_fields=['visit_count'])
+    related = HiddenGem.objects.filter(is_active=True, district=gem.district).exclude(id=gem.id)[:3]
+    if related.count() < 3:
+        more = HiddenGem.objects.filter(is_active=True, gem_type=gem.gem_type).exclude(id=gem.id)[:3-related.count()]
+        related = list(related) + list(more)
+    
+    context = {
+        'gem': gem,
+        'related_gems': related,
+    }
+    return render(request, 'hidden_gem_detail.html', context)
+
+
+def itinerary_list(request):
+    itineraries = Itinerary.objects.filter(is_active=True)
+    region = request.GET.get('region')
+    difficulty = request.GET.get('difficulty')
+    query = request.GET.get('q')
+    
+    if region:
+        itineraries = itineraries.filter(region=region)
+    if difficulty:
+        itineraries = itineraries.filter(difficulty=difficulty)
+    if query:
+        itineraries = itineraries.filter(
+            Q(title__icontains=query) | Q(overview__icontains=query)
+        )
+    
+    context = {
+        'itineraries': itineraries,
+        'regions': Itinerary.REGIONS,
+        'difficulty_levels': Itinerary.DIFFICULTY_LEVELS,
+        'selected_region': region,
+        'selected_difficulty': difficulty,
+        'query': query,
+    }
+    return render(request, 'itinerary_list.html', context)
+
+
+def itinerary_detail(request, slug):
+    itinerary = get_object_or_404(Itinerary, slug=slug, is_active=True)
+    related = Itinerary.objects.filter(is_active=True, region=itinerary.region).exclude(id=itinerary.id)[:3]
+    context = {
+        'itinerary': itinerary,
+        'related_itineraries': related,
+    }
+    return render(request, 'itinerary_detail.html', context)

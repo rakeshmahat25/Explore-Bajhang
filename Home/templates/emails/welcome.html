@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Explore Bajhang</title>
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; }
+        .header { background: linear-gradient(135deg, #1B5E20 0%, #0D3B13 100%); color: white; padding: 50px 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 32px; font-weight: 700; }
+        .header .icon { font-size: 48px; margin-bottom: 16px; display: block; }
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 30px; }
+        .section-title { font-size: 20px; font-weight: 700; color: #1B5E20; margin-bottom: 16px; }
+        .btn { display: inline-block; background: #1B5E20; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 16px 0; }
+        .btn:hover { background: #0D3B13; }
+        .features { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
+        .feature { background: #f8f9fa; padding: 20px; border-radius: 12px; text-align: center; }
+        .feature .icon { font-size: 32px; margin-bottom: 8px; }
+        .feature h4 { margin: 0 0 8px; font-size: 16px; color: #1B5E20; }
+        .feature p { margin: 0; font-size: 13px; color: #666; }
+        .footer { background: #1a1a1a; color: #888; padding: 30px 20px; text-align: center; font-size: 12px; }
+        .footer a { color: #4FC3F7; text-decoration: none; }
+        .social-links { margin: 20px 0; }
+        .social-links a { display: inline-block; margin: 0 10px; color: #888; font-size: 18px; }
+        .unsubscribe { margin-top: 20px; padding-top: 15px; border-top: 1px solid #333; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="icon">🗻</span>
+            <h1>Welcome to Explore Bajhang!</h1>
+            <p>Discover the Hidden Beauty of Far West Nepal</p>
+        </div>
+
+        <div class="content">
+            <p style="font-size: 18px;">Namaste {{ subscriber_name }},</p>
+            
+            <p>Thank you for joining our community of explorers! You're now part of a growing group of travelers discovering the untouched wonders of Sudurpashchim Province - from mystical alpine lakes and sacred temples to remote Himalayan villages and vibrant cultural festivals.</p>
+
+            <div class="section">
+                <h2 class="section-title">What you'll discover with us:</h2>
+                <div class="features">
+                    <div class="feature">
+                        <div class="icon">💎</div>
+                        <h4>Hidden Gems</h4>
+                        <p>Off-the-beaten-path destinations like Ramaroshan's 12 lakes and Ghusa village</p>
+                    </div>
+                    <div class="feature">
+                        <div class="icon">🗺️</div>
+                        <h4>Curated Itineraries</h4>
+                        <p>Ready-to-book journeys from 2-day Terai trips to 10-day grand circuits</p>
+                    </div>
+                    <div class="feature">
+                        <div class="icon">🎭</div>
+                        <h4>Living Culture</h4>
+                        <p>Thakuri kingdoms, Tharu traditions, Bhote monasteries, Deuda dance festivals</p>
+                    </div>
+                    <div class="feature">
+                        <div class="icon">🏔️</div>
+                        <h4>High Himalayas</h4>
+                        <p>Saipal (7,031m), Api (7,132m), Badimalika (4,200m) - true wilderness</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" style="text-align: center;">
+                <a href="{{ site_url }}/gems/" class="btn">Explore Hidden Gems →</a>
+                <a href="{{ site_url }}/itineraries/" class="btn" style="background: #4FC3F7; color: #1a1a1a; margin-left: 10px;">View Itineraries →</a>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Start your journey:</h2>
+                <ul style="padding-left: 20px;">
+                    <li><a href="{{ site_url }}/destinations/">Browse all destinations</a> in Bajhang and beyond</li>
+                    <li><a href="{{ site_url }}/festivals/">Check the festival calendar</a> for cultural immersion</li>
+                    <li><a href="{{ site_url }}/communities/">Meet the people</a> of Far West Nepal</li>
+                    <li><a href="{{ site_url }}/blog/">Read travel stories</a> from fellow explorers</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Explore Bajhang</strong> | Discover the Hidden Beauty of Far West Nepal</p>
+            
+            <div class="social-links">
+                <a href="https://www.facebook.com/letsexplorebajhang/"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/letsexplorebajhang/"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.youtube.com/@explorebajhang"><i class="fab fa-youtube"></i></a>
+                <a href="https://www.tiktok.com/@letsexplorebajhang"><i class="fab fa-tiktok"></i></a>
+            </div>
+
+            <p>Chainpur, Bajhang, Sudurpashchim Province, Nepal</p>
+            
+            <div class="unsubscribe">
+                <p>You're receiving this because you subscribed to our newsletter.</p>
+                <p><a href="{{ unsubscribe_url }}?email={{ subscriber_email }}">Unsubscribe</a> | <a href="{{ site_url }}/newsletter/preferences/">Update Preferences</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
