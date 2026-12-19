@@ -33,10 +33,6 @@ share/python-wheels/
 *.egg
 MANIFEST
 
-application-analysis-report.md
-conftest.py
-DIA-social-workflow.md
-DIA-social-workflow.md
 tests
 
 
@@ -217,11 +213,3 @@ pip-selfcheck.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python,visualstudiocode,venv.DS_Store
 .DS_Store
-
-# Machine Learning Models
-models_ml/
-*.pkl
-*.joblib
-
-media/*
-celerybeat-schedule.db
