@@ -10,7 +10,6 @@ __pycache__/
 # C extensions
 *.so
 .vscode
-media
 /celerybeat-schedule.db
 # Distribution / packaging
 .Python
